@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+    <h2 style="color: #e74c3c;">🚨 Sang urgent requis : Groupe {{ groupe_sanguin }}</h2>
+    
+    <p>Bonjour {{ prenom }},</p>
+    
+    <p>L'hôpital <strong>{{ hopital }}</strong> a besoin de sang de groupe <strong>{{ groupe_sanguin }}</strong> en urgence.</p>
+    
+    <ul>
+        <li><strong>Quantité requise :</strong> {{ quantite }} poches</li>
+        <li><strong>Deadline :</strong> {{ deadline|date:"d/m/Y" }}</li>
+    </ul>
+    
+    <p style="padding: 15px; background-color: #f8f9fa; border-left: 4px solid #2ecc71;">
+        ✅ D'après votre dossier, <strong>vous êtes éligible</strong> à donner votre sang dès aujourd'hui.
+    </p>
+    
+    <p>Connectez-vous sur BloodConnect pour répondre à cet appel et sauver des vies :</p>
+    
+    <a href="http://127.0.0.1:8000/miniprojet/" style="display: inline-block; padding: 10px 20px; background-color: #e74c3c; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">
+        Accéder à BloodConnect
+    </a>
+    
+    <hr style="margin-top: 30px; border: none; border-top: 1px solid #eee;">
+    <p style="font-size: 0.8em; color: #7f8c8d;">
+        Vous recevez cet email car vous êtes inscrit comme donneur sur BloodConnect.
+    </p>
+</body>
+</html>

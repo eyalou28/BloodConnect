@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog de l'ISET</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .blog-header {
+            background-color: #3498db;
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .card-post {
+            border: 1px solid #eee;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .card-post img {
+            max-width: 150px;
+            float: left;
+            margin: 1rem;
+            border-radius: 4px;
+        }
+        .sidebar-card {
+            background-color: #f9f9f9;
+            padding: 1rem;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'post_list' %}">Django Premier Site</a>
+        <div class="ms-auto">
+            <a href="#" class="nav-link d-inline me-3">A propos</a>
+            <a href="#" class="nav-link d-inline me-3">Politique</a>
+            <a href="#" class="nav-link d-inline">Contact</a>
+        </div>
+    </div>
+</nav>
+
+<header class="blog-header">
+    <div class="container">
+        <h1>Bienvenue au Blog de l'ISET</h1>
+        <p>On vous permet de publier vos envies</p>
+    </div>
+</header>
+
+<div class="container">
+    <a href="{% url 'post_create' %}" class="btn btn-primary mb-4">Poster →</a>
+    
+    <div class="row">
+        <div class="col-md-8">
+            {% for post in posts %}
+            <div class="card-post p-3">
+                <div class="clearfix">
+                    {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="{{ post.title }}">
+                    {% endif %}
+                    <div class="post-content">
+                        <h3 class="fw-bold">{{ post.title }}</h3>
+                        <p class="text-muted small">{{ post.author.username }} | {{ post.created_on|date:"d F Y H:i" }}</p>
+                        <p>{{ post.content|truncatewords:20 }}</p>
+                        <a href="{% url 'post_detail' post.pk %}" class="btn btn-primary btn-sm">Détail →</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p>Aucun article publié pour le moment.</p>
+            {% endfor %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="sidebar-card">
+                <h5 class="fw-bold">A propos de Nous</h5>
+                <p class="small">
+                    Ce blog est réalisé avec notre Meilleur full stack Framework 'Django'. Ce cours vous permettra d'apprendre simplement Django.
+                </p>
+                <button class="btn btn-danger btn-sm">Plus d'info!</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="py-4 text-center text-muted small">
+    Copyright © Django Premier Site
+</footer>
+
+</body>
+</html>

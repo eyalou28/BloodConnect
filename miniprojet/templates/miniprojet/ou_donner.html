@@ -1,0 +1,344 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Où donner ? - BloodConnect{% endblock %}
+
+{% block content %}
+<style>
+    /* Leaflet Premium Dark Glassmorphism Styling */
+    #map {
+        border-radius: 20px !important;
+        border: 1px solid rgba(255, 76, 121, 0.15);
+        box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8), 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+    
+    .leaflet-popup-content-wrapper {
+        background: rgba(30, 8, 14, 0.92) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 76, 121, 0.3) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7) !important;
+        backdrop-filter: blur(12px);
+        padding: 10px 14px !important;
+    }
+    .leaflet-popup-tip {
+        background: rgba(30, 8, 14, 0.92) !important;
+        border-left: 1px solid rgba(255, 76, 121, 0.3) !important;
+        border-bottom: 1px solid rgba(255, 76, 121, 0.3) !important;
+    }
+    .leaflet-popup-close-button {
+        color: #ff4c79 !important;
+        font-size: 16px !important;
+        padding: 8px 10px 0 0 !important;
+    }
+    
+    /* Custom Select Form Styling */
+    .glass-select {
+        background-color: rgba(61, 18, 31, 0.6) !important;
+        border: 1px solid rgba(255, 76, 121, 0.25) !important;
+        color: #ffffff !important;
+        border-radius: 12px !important;
+        padding: 12px 20px !important;
+        font-size: 1rem !important;
+        transition: all 0.3s ease !important;
+    }
+    .glass-select:focus {
+        border-color: #ff4c79 !important;
+        box-shadow: 0 0 0 4px rgba(255, 76, 121, 0.2) !important;
+        background-color: rgba(61, 18, 31, 0.9) !important;
+    }
+    .glass-select option {
+        background-color: #2a0b14 !important;
+        color: #ffffff !important;
+    }
+    
+    /* Glassmorphic Cards */
+    .premium-card {
+        background: rgba(61, 18, 31, 0.45) !important;
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.05) !important;
+        border-radius: 20px !important;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .premium-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(255, 76, 121, 0.15) !important;
+        border-color: rgba(255, 76, 121, 0.2) !important;
+    }
+    
+    /* Item hover and custom styles */
+    .item-card {
+        background: rgba(61, 18, 31, 0.35) !important;
+        border: 1px solid rgba(255, 255, 255, 0.05) !important;
+        border-radius: 16px !important;
+        transition: all 0.25s ease !important;
+        backdrop-filter: blur(5px);
+    }
+    .item-card:hover {
+        background: rgba(61, 18, 31, 0.6) !important;
+        transform: translateY(-2px);
+        border-color: rgba(255, 76, 121, 0.35) !important;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+</style>
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="row text-center mb-5">
+        <div class="col-md-8 mx-auto">
+            <h1 class="display-4 text-danger fw-bold mb-3">📍 Où puis-je donner ?</h1>
+            <p class="lead text-white-50" style="font-size: 1.15rem;">Sélectionnez votre groupe sanguin pour localiser en temps réel les urgences et collectes mobiles sur la carte.</p>
+        </div>
+    </div>
+
+    <!-- Blood Group Selector -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-6 col-lg-5">
+            <div class="card premium-card shadow-lg">
+                <div class="card-body p-4">
+                    <form method="GET" action="{% url 'ou_donner' %}" class="d-flex align-items-end gap-3">
+                        <div class="flex-grow-1">
+                            <label for="groupe" class="form-label fw-bold text-white mb-2">Mon groupe sanguin :</label>
+                            <select name="groupe" id="groupe" class="form-select form-select-lg glass-select">
+                                <option value="" disabled {% if not groupe_selectionne %}selected{% endif %}>Choisir un groupe...</option>
+                                {% for g in groupes %}
+                                    <option value="{{ g }}" {% if groupe_selectionne == g %}selected{% endif %}>{{ g }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-lg px-4" style="height: 50px;">Rechercher</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAP SECTION -->
+    <div class="card premium-card shadow-lg mb-5">
+        <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center py-4 px-4">
+            <h4 class="mb-0 fw-bold text-white d-flex align-items-center gap-2">🗺️ Carte des Points de Don</h4>
+            <span class="badge bg-danger fs-6 py-2 px-3">
+                {% if groupe_selectionne %}Filtré : {{ groupe_selectionne }}{% else %}Tous les hôpitaux{% endif %}
+            </span>
+        </div>
+        <div class="px-4 pb-2">
+            <div id="map" style="height: 480px; width: 100%;"></div>
+        </div>
+        <div class="card-footer bg-transparent py-4 border-0 d-flex flex-wrap gap-4 px-4 justify-content-center" style="font-size:14px; background: rgba(0,0,0,0.1) !important;">
+            <span class="d-flex align-items-center"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc3545;box-shadow: 0 0 10px #dc3545, 0 0 20px #dc3545;margin-right:8px;"></span><strong class="text-white">Hôpitaux (Fixe)</strong></span>
+            <span class="d-flex align-items-center"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#0d6efd;box-shadow: 0 0 10px #0d6efd, 0 0 20px #0d6efd;margin-right:8px;"></span><strong class="text-white">Collectes Mobiles (Actives & Futures)</strong></span>
+        </div>
+    </div>
+
+    {% if groupe_selectionne %}
+    <div class="row">
+        <!-- Urgent Demands -->
+        <div class="col-md-6 mb-4">
+            <h3 class="text-danger mb-4 fw-bold pb-2 d-flex align-items-center gap-2" style="border-bottom: 2px solid rgba(255, 76, 121, 0.2);">🚨 Urgences compatibles</h3>
+            <div class="d-flex flex-column gap-3">
+                {% for d in demandes %}
+                <div class="card item-card p-3 border-0 border-start border-4 border-danger">
+                    <div class="d-flex w-100 justify-content-between text-danger mb-2">
+                        <h5 class="mb-0 fw-bold text-white">{{ d.hopital.nom }}</h5>
+                        <span class="badge bg-danger">Besoin : {{ d.groupe_sanguin }}</span>
+                    </div>
+                    <p class="mb-3 text-white-50">{{ d.description }}</p>
+                    <div class="d-flex w-100 justify-content-between align-items-center">
+                        <small class="text-white-50">Délai : <strong class="text-white">{{ d.delai|date:"d/m/Y" }}</strong> | Requis : <strong class="text-white">{{ d.quantite }} poches</strong></small>
+                        <a href="{% url 'repondre_demande' d.id %}" class="btn btn-sm btn-outline-danger">Répondre</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="alert bg-transparent border-0 text-center py-5" style="background: rgba(255,255,255,0.02) !important; border-radius: 16px;">
+                    <span class="fs-1 d-block mb-3">🕊️</span>
+                    <h6 class="text-white mb-1">Aucune urgence compatible</h6>
+                    <p class="text-white-50 mb-0 small">Il n'y a pas d'alertes urgentes pour votre groupe en ce moment.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Campaigns -->
+        <div class="col-md-6 mb-4">
+            <h3 class="text-danger mb-4 fw-bold pb-2 d-flex align-items-center gap-2" style="border-bottom: 2px solid rgba(255, 76, 121, 0.2);">🚙 Campagnes de collecte</h3>
+            <div class="d-flex flex-column gap-3">
+                {% for c in campagnes %}
+                <div class="card item-card p-3 border-0 border-start border-4 border-info">
+                    <div class="d-flex w-100 justify-content-between align-items-start mb-2">
+                        <h5 class="mb-0 fw-bold text-white">{{ c.nom }}</h5>
+                        <span class="badge bg-info text-white">📅 {{ c.date|date:"d/m/Y" }}</span>
+                    </div>
+                    <p class="mb-1 text-white-50"><strong class="text-white">Lieu :</strong> {{ c.lieu }}</p>
+                    <p class="mb-3 text-white-50"><strong class="text-white">Groupes cibles :</strong> {{ c.groupes_cibles }}</p>
+                    <div class="d-flex w-100 justify-content-between align-items-center">
+                        <small class="text-white-50">Hôpital organisateur : <strong class="text-white">{{ c.hopital.nom }}</strong></small>
+                        <a href="{% url 'inscrire_campagne' c.id %}" class="btn btn-sm btn-danger px-3">S'inscrire</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="alert bg-transparent border-0 text-center py-5" style="background: rgba(255,255,255,0.02) !important; border-radius: 16px;">
+                    <span class="fs-1 d-block mb-3">📅</span>
+                    <h6 class="text-white mb-1">Aucune collecte planifiée</h6>
+                    <p class="text-white-50 mb-0 small">Aucune collecte mobile compatible n'est prévue prochainement.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Leaflet CSS + JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // Map setup with premium dark themed tiles
+    const map = L.map('map').setView([34.0, 9.0], 6);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18,
+    }).addTo(map);
+
+    // Marker layers
+    const hospitalLayer = L.layerGroup().addTo(map);
+    const campaignLayer = L.layerGroup().addTo(map);
+
+    // Custom glowing icons matching the theme
+    const hospitalIcon = L.divIcon({
+        html: `<div style="background:#dc3545;width:16px;height:16px;border-radius:50%;border:2px solid white;box-shadow:0 0 10px #dc3545, 0 0 20px #dc3545;"></div>`,
+        className: '',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+    });
+
+    const campaignIcon = L.divIcon({
+        html: `<div style="background:#0d6efd;width:18px;height:18px;border-radius:50%;border:2px solid white;box-shadow:0 0 10px #0d6efd, 0 0 20px #0d6efd;"></div>`,
+        className: '',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+    });
+
+    // Function to fetch hospitals
+    async function loadHospitals() {
+        try {
+            const res = await fetch('/api/hopitaux/');
+            const data = await res.json();
+            hospitalLayer.clearLayers();
+            
+            // Store coordinates of loaded hospitals
+            window.hospitalCoords = data.hopitaux.map(h => `${h.lat.toFixed(5)},${h.lng.toFixed(5)}`);
+            
+            data.hopitaux.forEach(h => {
+                L.marker([h.lat, h.lng], { icon: hospitalIcon })
+                    .bindPopup(`
+                        <div style="min-width:180px; font-family: 'Poppins', sans-serif;">
+                            <h6 style="color:#dc3545; font-weight:700; margin-bottom:6px;">🏥 ${h.nom}</h6>
+                            <p style="color:#ffffff; font-size:12px; margin-bottom:0;" class="text-white-50">📍 ${h.adresse}, ${h.ville}</p>
+                        </div>
+                    `)
+                    .addTo(hospitalLayer);
+            });
+        } catch (e) { console.error("Error loading hospitals:", e); }
+    }
+
+    // Function to fetch campaigns
+    async function loadCampaigns() {
+        try {
+            const res = await fetch('/api/campagnes/actives/');
+            const data = await res.json();
+            campaignLayer.clearLayers();
+            
+            data.campagnes.forEach(c => {
+                let lat = c.lat;
+                let lng = c.lng;
+                
+                // Shift coordinate slightly if campaign is at the exact same location as a hospital so both are visible
+                const coordKey = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+                if (window.hospitalCoords && window.hospitalCoords.includes(coordKey)) {
+                    lat += 0.00015; // Shift North-East
+                    lng += 0.00015;
+                }
+                
+                let timeInfo = '';
+                if (c.opening_time && c.closing_time) {
+                    timeInfo = `<br><span style="color:#ffffff;"><strong>Horaires :</strong> ${c.opening_time} - ${c.closing_time}</span>`;
+                }
+                L.marker([lat, lng], { icon: campaignIcon })
+                    .bindPopup(`
+                        <div style="min-width:180px; font-family: 'Poppins', sans-serif;">
+                            <h6 style="color:#0d6efd; font-weight:700; margin-bottom:8px;">🚙 Collecte : ${c.nom}</h6>
+                            <span style="color:#ffffff;"><strong>Lieu :</strong> ${c.lieu}</span><br>
+                            <span style="color:#ffffff;"><strong>Date :</strong> ${c.date || 'Non spécifiée'}</span>${timeInfo}
+                            <a href="/campagne/${c.id}/inscrire/" class="btn btn-sm btn-primary text-white mt-3" style="width:100%; border-radius:30px; background:#0d6efd !important; border:none; font-weight:600;">S'inscrire</a>
+                        </div>
+                    `)
+                    .addTo(campaignLayer);
+            });
+        } catch (e) { console.error("Error loading campaigns:", e); }
+    }
+
+    // Initial load
+    loadHospitals().then(() => {
+        loadCampaigns();
+    });
+
+    // Auto-refresh campaigns every 60 seconds
+    setInterval(loadCampaigns, 60000);
+    
+    // Optional: Refresh hospitals less frequently (every 10 mins)
+    setInterval(() => {
+        loadHospitals().then(() => {
+            loadCampaigns();
+        });
+    }, 600000);
+
+    // --- New: Handle URL Parameters for auto-focus ---
+    function handleUrlParams() {
+        const params = new URLSearchParams(window.location.search);
+        const lat = parseFloat(params.get('lat'));
+        const lng = parseFloat(params.get('lng'));
+        const name = params.get('name');
+        const campDate = params.get('date');
+        const openTime = params.get('open');
+        const closeTime = params.get('close');
+
+        if (!isNaN(lat) && !isNaN(lng)) {
+            // Center map
+            map.setView([lat, lng], 15);
+
+            // Determine if currently closed
+            let closedLabel = '';
+            if (openTime && closeTime) {
+                const now = new Date();
+                const currentTimeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                                     now.getMinutes().toString().padStart(2, '0');
+                
+                // Simple string comparison for times HH:MM
+                if (currentTimeStr < openTime || currentTimeStr > closeTime) {
+                    closedLabel = `<br><span class="badge bg-danger mt-1">🔴 Actuellement fermé</span>`;
+                } else {
+                    closedLabel = `<br><span class="badge bg-success mt-1">🟢 Ouvert actuellement</span>`;
+                }
+            }
+
+            // Create a specific marker for this focused campaign
+            const focusMarker = L.marker([lat, lng], { icon: campaignIcon })
+                .addTo(map)
+                .bindPopup(`
+                    <div style="min-width:180px; font-family: 'Poppins', sans-serif;">
+                        <h6 style="color:#0d6efd; font-weight:700; margin-bottom:8px;">🚙 ${name || 'Campagne'}</h6>
+                        <span style="color:#ffffff;"><strong>Date :</strong> ${campDate || 'Non spécifiée'}</span><br>
+                        <span style="color:#ffffff;"><strong>Horaires :</strong> ${openTime || '?'} - ${closeTime || '?'}</span>${closedLabel}
+                    </div>
+                `)
+                .openPopup();
+        }
+    }
+
+    // Run handleUrlParams after initial load or a small delay
+    setTimeout(handleUrlParams, 500);
+</script>
+{% endblock %}

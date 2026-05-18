@@ -1,0 +1,48 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Modifier le profil Hôpital - BloodConnect{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">Modifier le profil Hôpital</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ hopital.user.email }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nom" class="form-label">Nom de l'hôpital</label>
+                            <input type="text" class="form-control" id="nom" name="nom" value="{{ hopital.nom }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="adresse" class="form-label">Adresse</label>
+                            <input type="text" class="form-control" id="adresse" name="adresse" value="{{ hopital.adresse }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ville" class="form-label">Ville</label>
+                            <input type="text" class="form-control" id="ville" name="ville" value="{{ hopital.ville }}" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="latitude" class="form-label">Latitude</label>
+                                <input type="number" step="any" class="form-control" id="latitude" name="latitude" value="{{ hopital.latitude|default:'' }}" placeholder="ex: 36.8065">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="longitude" class="form-label">Longitude</label>
+                                <input type="number" step="any" class="form-control" id="longitude" name="longitude" value="{{ hopital.longitude|default:'' }}" placeholder="ex: 10.1815">
+                            </div>
+                        </div>
+                        <p class="text-muted small">Vous pouvez trouver vos coordonnées sur Google Maps (clic droit sur le lieu).</p>
+                        <button type="submit" class="btn btn-danger w-100">Enregistrer les modifications</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

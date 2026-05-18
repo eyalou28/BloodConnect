@@ -1,0 +1,109 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Compatibilite des groupes sanguins{% endblock %}
+{% block content %}
+
+<!-- Page title -->
+<h2 class="text-danger mb-4">Compatibilite des groupes sanguins</h2>
+
+<!-- Blood type selection form -->
+<div class="row justify-content-center mb-4">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-body">
+                <h5 class="text-danger">Selectionner votre groupe sanguin</h5>
+                <form method="GET">
+                    <div class="row">
+                        <!-- Blood type buttons -->
+                        {% for g in groupes %}
+                        <div class="col-3 mb-2">
+                            <a href="?groupe={{g}}" 
+                               class="btn w-100 {% if g == groupe_selectionne %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                                {{g}}
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results section -->
+{% if resultat %}
+<div class="row justify-content-center">
+
+    <!-- Can donate to -->
+    <div class="col-md-5 mb-3">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white text-center">
+                <h5 class="mb-0">{{groupe_selectionne}} peut donner a</h5>
+            </div>
+            <div class="card-body text-center">
+                {% for g in resultat.peut_donner %}
+                    <span class="badge bg-danger fs-5 m-1">{{g}}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Can receive from -->
+    <div class="col-md-5 mb-3">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white text-center">
+                <h5 class="mb-0">{{groupe_selectionne}} peut recevoir de</h5>
+            </div>
+            <div class="card-body text-center">
+                {% for g in resultat.peut_recevoir %}
+                    <span class="badge bg-success fs-5 m-1">{{g}}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Special note for universal donor/receiver -->
+{% if groupe_selectionne == 'O-' %}
+<div class="alert alert-danger text-center mt-3">
+    O- est le donneur universel - il peut donner a tous les groupes sanguins!
+</div>
+{% endif %}
+
+{% if groupe_selectionne == 'AB+' %}
+<div class="alert alert-success text-center mt-3">
+    AB+ est le receveur universel - il peut recevoir de tous les groupes sanguins!
+</div>
+{% endif %}
+
+{% endif %}
+
+<!-- Full compatibility table -->
+<div class="card border-danger mt-4">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">Tableau complet de compatibilite</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered text-center">
+            <thead class="table-danger">
+                <tr>
+                    <th>Groupe</th>
+                    <th>Peut donner a</th>
+                    <th>Peut recevoir de</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td><b>A+</b></td><td>A+, AB+</td><td>A+, A-, O+, O-</td></tr>
+                <tr><td><b>A-</b></td><td>A+, A-, AB+, AB-</td><td>A-, O-</td></tr>
+                <tr><td><b>B+</b></td><td>B+, AB+</td><td>B+, B-, O+, O-</td></tr>
+                <tr><td><b>B-</b></td><td>B+, B-, AB+, AB-</td><td>B-, O-</td></tr>
+                <tr><td><b>AB+</b></td><td>AB+</td><td>Tous les groupes</td></tr>
+                <tr><td><b>AB-</b></td><td>AB+, AB-</td><td>A-, B-, AB-, O-</td></tr>
+                <tr><td><b>O+</b></td><td>A+, B+, AB+, O+</td><td>O+, O-</td></tr>
+                <tr><td><b>O-</b></td><td>Tous les groupes</td><td>O-</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Campagnes de collecte{% endblock %}
+{% block content %}
+
+<!-- Page title -->
+<h2 class="text-danger mb-4">Campagnes de collecte</h2>
+
+<!-- Show message if no campaigns exist -->
+{% if not campagnes %}
+    <p class="text-muted">Aucune campagne disponible pour le moment.</p>
+{% endif %}
+
+<!-- Loop through each campaign -->
+<div class="row">
+    {% for c in campagnes %}
+    <div class="col-md-4 mb-3">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <!-- Campaign name -->
+                <h5 class="mb-0">{{c.nom}}</h5>
+            </div>
+            <div class="card-body">
+                <!-- Hospital organizing the campaign -->
+                <p>Organise par: <b>{{c.hopital.nom}}</b></p>
+                <!-- Campaign date -->
+                <p>Date: <b>{{c.date}}</b></p>
+                <!-- Location -->
+                <p>Lieu: <b>{{c.lieu}}</b></p>
+                <!-- Target blood groups -->
+                <p>Groupes cibles: <b>{{c.groupes_cibles}}</b></p>
+                <!-- Capacity -->
+                <p>Places: <b>{{c.capacite_totale}}</b></p>
+                <!-- Register button only for donors -->
+                {% if user.is_authenticated %}
+                    <a href="{% url 'inscrire_campagne' c.id %}" class="btn btn-danger w-100">
+                        S'inscrire
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

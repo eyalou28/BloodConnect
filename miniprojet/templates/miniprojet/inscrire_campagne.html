@@ -1,0 +1,106 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Inscription à la campagne{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="text-danger text-center mb-4">Inscription à la campagne</h2>
+
+        <!-- Campaign details -->
+        <div class="card border-danger mb-4 shadow-sm">
+            <div class="card-body">
+                <h4 class="text-danger">{{ campagne.nom }}</h4>
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <p class="mb-1 text-muted">Date</p>
+                        <p class="fw-bold">{{ campagne.date }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1 text-muted">Lieu</p>
+                        <p class="fw-bold">{{ campagne.lieu }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1 text-muted">Organisé par</p>
+                        <p class="fw-bold">{{ campagne.hopital.nom }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if already_enrolled %}
+            <div class="alert alert-info border-info d-flex align-items-center" role="alert">
+                <i class="bi bi-info-circle-fill me-2 fs-4"></i>
+                <div>
+                    Vous êtes déjà inscrit à cette campagne.
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <a href="{% url 'liste_campagnes' %}" class="btn btn-secondary px-4">Retour à la liste</a>
+            </div>
+        {% else %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Choisir un créneau de 15 min</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">
+                        ⏱️ Chaque créneau dure <strong>15 minutes</strong>. Un seul donneur par créneau.
+                    </p>
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2">
+                            {% for item in slots_info %}
+                            <div class="col">
+                                {% if item.full %}
+                                    <div class="card h-100 border-0" style="background:rgba(255,255,255,0.04);">
+                                        <div class="card-body p-3">
+                                            <div class="text-muted small text-decoration-line-through">{{ item.slot }}</div>
+                                            <div class="text-muted" style="font-size:0.78rem; margin-top:4px;">Non disponible</div>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <label class="card h-100 border-danger transition-hover" for="slot_{{ forloop.counter }}" style="cursor:pointer;">
+                                        <div class="card-body p-3 d-flex align-items-start gap-2">
+                                            <input class="form-check-input mt-1 flex-shrink-0" type="radio"
+                                                   name="creneau_horaire" id="slot_{{ forloop.counter }}"
+                                                   value="{{ item.slot }}" required>
+                                            <div>
+                                                <div class="fw-semibold small">{{ item.slot }}</div>
+                                                <div class="text-success" style="font-size:0.78rem;">Disponible</div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mt-4 d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg rounded-pill shadow">
+                                Confirmer mon inscription
+                            </button>
+                            <a href="{% url 'liste_campagnes' %}" class="btn btn-link text-secondary">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<style>
+    .transition-hover {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .transition-hover:not(.bg-light):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .cursor-pointer {
+        cursor: pointer;
+    }
+</style>
+
+{% endblock %}

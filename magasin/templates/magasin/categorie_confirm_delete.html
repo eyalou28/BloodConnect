@@ -1,0 +1,30 @@
+{% extends 'magasin/base_magasin.html' %}
+
+{% block title %}Supprimer la Catégorie - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-6 text-center">
+        <div class="card card-magasin border-0 shadow-lg p-5">
+            <div class="display-1 text-danger mb-4">⚠️</div>
+            <h2 class="fw-bold text-dark mb-3">Supprimer la catégorie ?</h2>
+            <p class="text-muted mb-5 lead">
+                Êtes-vous sûr de vouloir supprimer la catégorie <strong>"{{ object.name }}"</strong> ? 
+                <br><small class="text-danger">Cette action est irréversible.</small>
+            </p>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="d-grid gap-3">
+                    <button type="submit" class="btn btn-danger btn-lg rounded-pill fw-bold shadow">
+                        Oui, supprimer définitivement
+                    </button>
+                    <a href="{% url 'manage_categories' %}" class="btn btn-light btn-lg rounded-pill fw-bold">
+                        Annuler et retourner
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

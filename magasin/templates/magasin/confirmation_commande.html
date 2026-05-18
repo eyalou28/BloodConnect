@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Commande confirmee{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card shadow border-success">
+                <div class="card-body p-5">
+                    <h2 class="text-success mb-3">Commande confirmee!</h2>
+                    <p class="lead">Merci {{commande.prenom}} {{commande.nom}}!</p>
+                    <p>Votre commande <b>#{{commande.id}}</b> a ete enregistree avec succes.</p>
+                    <hr>
+                    <p>Adresse de livraison: <b>{{commande.adresse}}</b></p>
+                    <p>Telephone: <b>{{commande.telephone}}</b></p>
+                    <p>Total: <b class="text-success">{{commande.total}} DT</b></p>
+                    <hr>
+                    <a href="/magasin/produits/" class="btn btn-primary mt-3">
+                        Continuer les achats
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

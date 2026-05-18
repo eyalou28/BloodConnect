@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BloodConnect — Plateforme de don de sang</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #8B0000 0%, #c0392b 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .brand { color: white; font-size: 2.2rem; font-weight: 800;
+             letter-spacing: -1px; margin-bottom: 0.4rem; }
+    .tagline { color: rgba(255,255,255,0.7); font-size: 1rem;
+               margin-bottom: 3rem; text-align: center; }
+    .role-card {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px;
+      padding: 1.8rem 1.4rem;
+      color: white;
+      transition: background .2s, transform .15s;
+      height: 100%;
+    }
+    .role-card:hover {
+      background: rgba(255,255,255,0.18);
+      transform: translateY(-4px);
+    }
+    .role-icon {
+      width: 50px; height: 50px; border-radius: 50%;
+      display: flex; align-items: center;
+      justify-content: center; font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+    .icon-donor   { background: rgba(239,68,68,0.3); }
+    .icon-hopital { background: rgba(59,130,246,0.3); }
+    .icon-admin   { background: rgba(156,163,175,0.3); }
+    .role-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .role-desc  { font-size: 0.85rem; color: rgba(255,255,255,0.65);
+                  margin-bottom: 1.2rem; line-height: 1.5; }
+    .btn-primary-role {
+      display: block; width: 100%; padding: 10px;
+      border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      border: none; cursor: pointer; margin-bottom: 8px;
+      text-align: center; text-decoration: none;
+    }
+    .btn-donor-login   { background: #e63946; color: white; }
+    .btn-donor-login:hover { background: #c1121f; color: white; }
+    .btn-hopital-login { background: #2563eb; color: white; }
+    .btn-hopital-login:hover { background: #1d4ed8; color: white; }
+    .btn-admin-login   { background: #4b5563; color: white; }
+    .btn-admin-login:hover { 
+      background: #374151; color: white; 
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .btn-admin-login:active { transform: scale(0.98); }
+    .btn-register-role {
+      display: block; width: 100%; padding: 9px;
+      border-radius: 10px; font-size: 0.9rem; font-weight: 500;
+      background: transparent; cursor: pointer; text-align: center;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.35);
+      color: rgba(255,255,255,0.85);
+    }
+    .btn-register-role:hover {
+      background: rgba(255,255,255,0.1); color: white;
+    }
+    .public-section {
+      margin-top: 2.5rem; text-align: center;
+    }
+    .public-title {
+      color: rgba(255,255,255,0.45); font-size: 0.8rem;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: 0.8rem;
+    }
+    .public-links { display: flex; gap: 1rem;
+                    flex-wrap: wrap; justify-content: center; }
+    .public-link {
+      color: rgba(255,255,255,0.6); font-size: 0.85rem;
+      text-decoration: underline;
+    }
+    .public-link:hover { color: white; }
+  </style>
+</head>
+<body>
+
+  <div class="text-center mb-4">
+    <div class="brand">BloodConnect</div>
+    <div class="tagline">
+      Plateforme de gestion du don de sang<br>
+      Choisissez votre espace pour continuer
+    </div>
+  </div>
+
+  <div class="container" style="max-width: 860px;">
+    <div class="row g-3">
+
+      <!-- DONNEUR -->
+      <div class="col-12 col-md-4">
+        <div class="role-card">
+          <div class="role-icon icon-donor">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                 stroke="white" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <div class="role-title">Je suis donneur</div>
+          <div class="role-desc">
+            Répondez aux appels urgents, inscrivez-vous aux campagnes
+            de collecte et suivez vos dons.
+          </div>
+          <a href="{% url 'bloodconnect_login' %}?role=donneur"
+             class="btn-primary-role btn-donor-login">
+            Se connecter
+          </a>
+          <a href="{% url 'register_donneur' %}"
+             class="btn-register-role">
+            Créer un compte donneur
+          </a>
+        </div>
+      </div>
+
+      <!-- HÔPITAL -->
+      <div class="col-12 col-md-4">
+        <div class="role-card">
+          <div class="role-icon icon-hopital">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                 stroke="white" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M12 8v8M8 12h8"/>
+            </svg>
+          </div>
+          <div class="role-title">Je suis un hôpital</div>
+          <div class="role-desc">
+            Publiez des demandes urgentes de sang, créez des campagnes
+            et validez les dons.
+          </div>
+          <a href="{% url 'bloodconnect_login' %}?role=hopital"
+             class="btn-primary-role btn-hopital-login">
+            Se connecter
+          </a>
+          <a href="{% url 'register_hopital' %}"
+             class="btn-register-role">
+            Inscrire mon hôpital
+          </a>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="col-12 col-md-4">
+        <div class="role-card">
+          <div class="role-icon icon-admin">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                 stroke="white" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+            </svg>
+          </div>
+          <div class="role-title">Administrateur</div>
+          <div class="role-desc">
+            Accès unique réservé. Validez les hôpitaux, consultez
+            les statistiques globales de la plateforme.
+          </div>
+          <a href="{% url 'bloodconnect_login' %}?next={% url 'admin_stats' %}"
+             class="btn-primary-role btn-admin-login">
+            Accès Administration
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="public-section">
+    <div class="public-title">accès public — sans connexion</div>
+    <div class="public-links">
+      <a href="{% url 'compatibilite' %}" class="public-link">
+        Compatibilité sanguine
+      </a>
+      <a href="{% url 'liste_campagnes' %}" class="public-link">
+        Campagnes de don
+      </a>
+      <a href="{% url 'ou_donner' %}" class="public-link">
+        Où donner ?
+      </a>
+      <a href="{% url 'classement_donneurs' %}" class="public-link">
+        Mur des héros
+      </a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
+  </script>
+</body>
+</html>

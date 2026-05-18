@@ -1,0 +1,41 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Mon Profil - Magasin{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-6">
+        <div class="card card-magasin shadow-lg border-0">
+            <div class="card-header bg-primary-magasin text-white py-5 text-center rounded-top-4">
+                <div class="bg-white text-primary-magasin d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow" style="width: 100px; height: 100px; font-size: 3rem;">
+                    {{ user.username|first|upper }}
+                </div>
+                <h3 class="fw-bold mb-0">Profil de {{ user.username }}</h3>
+            </div>
+            <div class="card-body p-5">
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase fw-bold d-block mb-1">Nom d'utilisateur</label>
+                    <div class="h5 fw-bold">{{ user.username }}</div>
+                </div>
+                <div class="mb-4">
+                    <label class="text-muted small text-uppercase fw-bold d-block mb-1">Adresse Email</label>
+                    <div class="h5 fw-bold">{{ user.email|default:"Non renseignée" }}</div>
+                </div>
+                <div class="mb-5">
+                    <label class="text-muted small text-uppercase fw-bold d-block mb-1">Date d'inscription</label>
+                    <div class="h5 fw-bold">{{ user.date_joined|date:"d F Y" }}</div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <a href="{% url 'historique_commandes' %}" class="btn btn-outline-primary py-3 rounded-pill fw-bold">
+                        📋 Voir mes commandes
+                    </a>
+                    <a href="{% url 'deconnexion' %}" class="btn btn-link text-danger mt-2 text-decoration-none fw-bold">
+                        Déconnexion
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

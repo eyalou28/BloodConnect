@@ -1,0 +1,61 @@
+{% extends 'magasin/base_magasin.html' %}
+
+{% block title %}
+    {% if object %}Modifier Code Promo{% else %}Nouveau Code Promo{% endif %} - Admin
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card card-magasin border-0 shadow-lg p-5">
+            <h3 class="fw-bold text-dark mb-4 text-center">
+                {% if object %}Modifier Code Promo{% else %}Créer un Code Promo{% endif %}
+            </h3>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    {% for field in form %}
+                    <div class="col-12 mb-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="form-text small">{{ field.help_text }}</div>
+                        {% endif %}
+                        {{ field.errors }}
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary-magasin btn-lg rounded-pill fw-bold">Enregistrer</button>
+                    <a href="{% url 'manage_promos' %}" class="btn btn-link text-muted mt-2 text-decoration-none text-center">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    input, select, textarea {
+        display: block;
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        transition: all 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: #3498db;
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        outline: none;
+    }
+    input[type="checkbox"] {
+        display: inline-block;
+        width: auto;
+    }
+</style>
+{% endblock %}

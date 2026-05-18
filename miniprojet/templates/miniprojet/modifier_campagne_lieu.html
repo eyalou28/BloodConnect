@@ -1,0 +1,113 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Localisation et Horaires - {{ campagne.nom }}{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow border-0" style="border-radius: 15px; overflow: hidden;">
+                <div class="card-header bg-danger text-white py-3">
+                    <h4 class="mb-0">📍 Localisation & Horaires : {{ campagne.nom }}</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" id="locationForm">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-4">
+                            <!-- Date and Time column -->
+                            <div class="col-md-5">
+                                <h5 class="text-danger mb-3 border-bottom pb-2">📅 Planification</h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Date de la campagne</label>
+                                    <input type="date" name="campaign_date" class="form-control" 
+                                           value="{{ campagne.campaign_date|date:'Y-m-d'|default:campagne.date|date:'Y-m-d' }}" required>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label fw-bold">Ouverture</label>
+                                        <input type="time" name="opening_time" class="form-control" 
+                                               value="{{ campagne.opening_time|time:'H:i' }}" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label fw-bold">Fermeture</label>
+                                        <input type="time" name="closing_time" class="form-control" 
+                                               value="{{ campagne.closing_time|time:'H:i' }}" required>
+                                    </div>
+                                </div>
+
+                                <h5 class="text-danger mt-4 mb-3 border-bottom pb-2">📍 Coordonnées</h5>
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label fw-bold">Latitude</label>
+                                        <input type="number" step="any" name="location_latitude" id="latInput" 
+                                               class="form-control" value="{{ campagne.location_latitude|default:'' }}" required>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label fw-bold">Longitude</label>
+                                        <input type="number" step="any" name="location_longitude" id="lngInput" 
+                                               class="form-control" value="{{ campagne.location_longitude|default:'' }}" required>
+                                    </div>
+                                </div>
+                                <p class="text-muted small italic">Cliquez sur la carte à droite pour placer le marqueur automatiquement.</p>
+                            </div>
+
+                            <!-- Map column -->
+                            <div class="col-md-7">
+                                <h5 class="text-danger mb-3 border-bottom pb-2">🗺️ Placer sur la carte</h5>
+                                <div id="map" style="height: 400px; border-radius: 10px; border: 1px solid #ddd;"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger px-5">Enregistrer les détails</button>
+                            <a href="{% url 'hopital_dashboard' %}" class="btn btn-outline-secondary px-4">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leaflet CSS + JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // Initial coordinates: existing if available, otherwise Tunisia center
+    let initialLat = parseFloat("{{ campagne.location_latitude|default:34.0 }}");
+    let initialLng = parseFloat("{{ campagne.location_longitude|default:9.0 }}");
+    let initialZoom = {{ campagne.location_latitude }} ? 15 : 6;
+
+    const map = L.map('map').setView([initialLat, initialLng], initialZoom);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    let marker;
+
+    // If coordinates exist, place initial marker
+    if ({{ campagne.location_latitude|yesno:"true,false" }}) {
+        marker = L.marker([initialLat, initialLng]).addTo(map);
+    }
+
+    // Click on map event
+    map.on('click', function(e) {
+        const lat = e.latlng.lat.toFixed(6);
+        const lng = e.latlng.lng.toFixed(6);
+
+        document.getElementById('latInput').value = lat;
+        document.getElementById('lngInput').value = lng;
+
+        if (marker) {
+            marker.setLatLng(e.latlng);
+        } else {
+            marker = L.marker(e.latlng).addTo(map);
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Gérer Commande #{{ commande.id }} — Admin{% endblock %}
+{% block content %}
+
+<style>
+.info-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #999; margin-bottom: 0.2rem; }
+.info-value { font-size: 1rem; font-weight: 600; color: #2c3e50; }
+.section-card { background: white; border-radius: 14px; padding: 1.75rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 1.5rem; }
+.section-card .section-title { font-size: 0.9rem; font-weight: 700; text-transform: uppercase; color: #3498db; letter-spacing: 0.5px; margin-bottom: 1rem; }
+.status-badge { font-size: 0.85rem; font-weight: 600; padding: 0.4rem 1rem; border-radius: 50px; }
+</style>
+
+<!-- Breadcrumb -->
+<nav class="mb-4">
+    <a href="{% url 'admin_gerer_commandes' %}" class="text-primary-magasin fw-semibold text-decoration-none">
+        ← Toutes les commandes
+    </a>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Commande #{{ commande.id }}</h2>
+        <p class="text-muted mb-0">Passée par <strong>{{ commande.client.username }}</strong> le {{ commande.date_commande|date:"d F Y à H:i" }}</p>
+    </div>
+    <div>
+        {% if commande.statut == 'en_attente' %}
+            <span class="status-badge bg-warning text-dark">⏳ En attente</span>
+        {% elif commande.statut == 'confirmee' %}
+            <span class="status-badge bg-primary text-white">✅ Confirmée</span>
+        {% elif commande.statut == 'en_livraison' %}
+            <span class="status-badge bg-info text-white">🚚 En livraison</span>
+        {% elif commande.statut == 'livree' %}
+            <span class="status-badge bg-success text-white">🟢 Livrée</span>
+        {% elif commande.statut == 'annulee' %}
+            <span class="status-badge bg-danger text-white">🔴 Annulée</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left: Management Form -->
+    <div class="col-lg-5">
+        <div class="section-card h-100">
+            <div class="section-title">⚙️ Gestion de la commande</div>
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Statut -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Statut</label>
+                    {{ form.statut }}
+                    {% if form.statut.errors %}
+                        <div class="text-danger small mt-1">{{ form.statut.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Livreur -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Livreur assigné</label>
+                    {{ form.livreur }}
+                    {% if form.livreur.errors %}
+                        <div class="text-danger small mt-1">{{ form.livreur.errors }}</div>
+                    {% endif %}
+                    <div class="form-text">
+                        <a href="{% url 'admin_livreur_create' %}" class="text-primary-magasin">+ Créer un livreur</a>
+                    </div>
+                </div>
+
+                <!-- Date livraison prévue -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Date de livraison prévue</label>
+                    {{ form.date_livraison_prevue }}
+                    {% if form.date_livraison_prevue.errors %}
+                        <div class="text-danger small mt-1">{{ form.date_livraison_prevue.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Note livraison -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Note pour le livreur</label>
+                    {{ form.note_livraison }}
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary-magasin py-2 rounded-pill fw-bold">
+                        💾 Enregistrer les modifications
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right: Order Details -->
+    <div class="col-lg-7">
+        <!-- Client Info -->
+        <div class="section-card mb-3">
+            <div class="section-title">👤 Informations Client</div>
+            <div class="row">
+                <div class="col-6">
+                    <div class="info-label">Nom d'utilisateur</div>
+                    <div class="info-value">{{ commande.client.username }}</div>
+                </div>
+                <div class="col-6">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">{{ commande.client.email|default:"—" }}</div>
+                </div>
+                {% if commande.client.client_magasin.adresse %}
+                <div class="col-12 mt-3">
+                    <div class="info-label">Adresse</div>
+                    <div class="info-value">{{ commande.client.client_magasin.adresse }}</div>
+                </div>
+                {% endif %}
+                {% if commande.client.client_magasin.telephone %}
+                <div class="col-6 mt-3">
+                    <div class="info-label">Téléphone</div>
+                    <div class="info-value">{{ commande.client.client_magasin.telephone }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Products -->
+        <div class="section-card">
+            <div class="section-title">📦 Articles commandés</div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="text-muted small text-uppercase">
+                        <tr>
+                            <th>Produit</th>
+                            <th class="text-center">Qté</th>
+                            <th class="text-center">Prix unit.</th>
+                            <th class="text-end">Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ligne in commande.lignes.all %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if ligne.produit.image %}
+                                    <img src="{{ ligne.produit.image.url }}" width="36" height="36"
+                                         class="rounded" style="object-fit:cover;">
+                                    {% endif %}
+                                    <span class="fw-semibold">{{ ligne.produit.libelle }}</span>
+                                </div>
+                            </td>
+                            <td class="text-center">{{ ligne.quantite }}</td>
+                            <td class="text-center text-muted">{{ ligne.prix_unitaire }} DT</td>
+                            <td class="text-end fw-bold">{{ ligne.get_sous_total }} DT</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="border-top">
+                        {% if commande.code_promo %}
+                        <tr>
+                            <td colspan="3" class="text-end text-muted">Sous-total</td>
+                            <td class="text-end">{{ commande.total_avant_reduction }} DT</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end text-success fw-semibold">
+                                Réduction ({{ commande.code_promo.code }})
+                            </td>
+                            <td class="text-end text-success fw-semibold">-{{ commande.reduction }} DT</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <td colspan="3" class="text-end fw-bold">Total</td>
+                            <td class="text-end fw-bold text-primary-magasin fs-5">{{ commande.total }} DT</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

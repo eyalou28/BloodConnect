@@ -1,0 +1,268 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Mon Dashboard - BloodConnect{% endblock %}
+
+{% block content %}
+<style>
+    .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+    }
+    .nav-tabs {
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+    .nav-link {
+        color: #ffb3c6 !important;
+        font-weight: 600;
+        border: none !important;
+        padding: 12px 25px !important;
+        transition: all 0.3s ease;
+    }
+    .nav-link.active {
+        background: transparent !important;
+        color: #ff4c79 !important;
+        border-bottom: 3px solid #ff4c79 !important;
+    }
+    .nav-link:hover {
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+    }
+    .stat-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+    }
+</style>
+
+<!-- Header Premium (Infos Personnelles Clés) -->
+<div class="glass-card p-4 mb-4 shadow-lg border-danger">
+    <div class="row align-items-center">
+        <div class="col-md-2 text-center">
+            <div class="display-1 mb-0">{{ badge_actuel.badge.icon|default:"👤" }}</div>
+        </div>
+        <div class="col-md-7">
+            <h1 class="text-danger mb-1">{{ donneur.user.get_full_name|default:donneur.user.username }}</h1>
+            <p class="text-white-50 mb-0">
+                <i class="bi bi-geo-alt"></i> {{ donneur.ville }} | 
+                <span class="fw-bold text-white">Groupe : {{ donneur.groupe_sanguin }}</span>
+            </p>
+            <div class="mt-2">
+                {% if eligible %}
+                    <span class="badge bg-success shadow-sm">✅ Éligible au don</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark shadow-sm">⏳ Prochain don : {{ prochaine_date|date:"d M Y" }}</span>
+                {% endif %}
+                <span class="badge bg-info ms-2">{{ badge_actuel.badge.nom|default:"Nouveau Donneur" }}</span>
+            </div>
+        </div>
+        <div class="col-md-3 text-end">
+            <a href="{% url 'modifier_profil' %}" class="btn btn-outline-danger btn-sm rounded-pill">
+                ✏️ Modifier Profil
+            </a>
+            {% if donneur.actif %}
+                <form method="post" action="{% url 'toggle_disponibilite' %}" class="mt-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-dark btn-sm rounded-pill w-100" style="background: rgba(0,0,0,0.3);">
+                        Me mettre indisponible
+                    </button>
+                </form>
+            {% else %}
+                <form method="post" action="{% url 'toggle_disponibilite' %}" class="mt-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-sm rounded-pill w-100">
+                        Réactiver mon compte
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Barre d'onglets pour les infos secondaires -->
+<ul class="nav nav-tabs mb-4 justify-content-center" id="dashboardTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="impact-tab" data-bs-toggle="tab" data-bs-target="#impact" type="button" role="tab">Mon Impact & Badges</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="rdv-tab" data-bs-toggle="tab" data-bs-target="#rdv" type="button" role="tab">Engagements & Urgences</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">Historique des Dons</button>
+    </li>
+</ul>
+
+<div class="tab-content" id="dashboardTabsContent">
+    
+    <!-- Onglet 1 : Impact & Badges -->
+    <div class="tab-pane fade show active" id="impact" role="tabpanel">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="glass-card p-4 h-100 text-center">
+                    <h5 class="text-danger fw-bold mb-4">Mon Score Social</h5>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <h2 class="text-danger mb-0">{{ total_dons }}</h2>
+                                <small>Dons</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card">
+                                <h2 class="text-danger mb-0">{{ total_dons|add:total_dons|add:total_dons }}</h2>
+                                <small>Vies Sauvées</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        {% if prochain_palier %}
+                            <p class="small mb-1">Objectif {{ prochain_palier }} dons : <strong>{{ dons_manquants }} restants</strong></p>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-danger progress-bar-striped progress-bar-animated" role="progressbar" style="width: {% widthratio total_dons prochain_palier 100 %}%"></div>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-success py-2 px-3 small">🏆 Rang maximum atteint !</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-8 mb-4">
+                <div class="glass-card p-4 h-100">
+                    <h5 class="text-danger fw-bold mb-3">Mes Badges Collectionnés</h5>
+                    <div class="d-flex flex-wrap gap-3 justify-content-start">
+                        {% for db in donneur.mes_badges.all %}
+                            <div class="text-center p-3 rounded-4" style="background: rgba(255,255,255,0.05); min-width: 100px; border: 1px solid {{ db.badge.couleur }};">
+                                <div class="display-6 mb-1">{{ db.badge.icon }}</div>
+                                <div class="small fw-bold" style="color: {{ db.badge.couleur }};">{{ db.badge.nom }}</div>
+                                <div class="text-white-50" style="font-size: 10px;">{{ db.date_obtention|date:"M Y" }}</div>
+                            </div>
+                        {% empty %}
+                            <p class="text-white-50">Faites votre premier don pour débloquer votre premier badge !</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card border-0 shadow-lg text-white" style="background: linear-gradient(135deg, #e63946, #b91d1d);">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="fw-bold mb-1">📍 Prêt à aider à nouveau ?</h3>
+                    <p class="mb-0 text-white-50">Trouvez les collectes les plus proches de chez vous.</p>
+                </div>
+                <a href="{% url 'ou_donner' %}" class="btn btn-light btn-lg rounded-pill text-danger fw-bold px-4">
+                    Trouver un lieu
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onglet 2 : Engagements & Urgences -->
+    <div class="tab-pane fade" id="rdv" role="tabpanel">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <h5 class="text-danger fw-bold mb-3">Mes Rendez-vous Prévus</h5>
+                {% for insc in inscriptions_campagnes %}
+                    <div class="glass-card p-3 mb-3 border-start border-4 border-info">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">📅 {{ insc.campagne.nom }}</h6>
+                                <p class="small text-white-50 mb-1">
+                                    {{ insc.campagne.hopital.nom }} — {{ insc.campagne.lieu }}<br>
+                                    <strong>{{ insc.campagne.date|date:"d F Y" }}</strong> à <strong>{{ insc.creneau_horaire }}</strong>
+                                </p>
+                            </div>
+                            {% if insc.present %}
+                                <span class="badge bg-success">Validé ✔️</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">À venir</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="glass-card p-4 text-center text-white-50">Aucune inscription active.</div>
+                {% endfor %}
+            </div>
+            
+            <div class="col-md-6 mb-4">
+                <h5 class="text-danger fw-bold mb-3">Demandes Urgentes pour Vous</h5>
+                {% for demande in demandes_compatibles %}
+                    <div class="glass-card p-3 mb-3 border-start border-4 border-danger">
+                        <h6 class="text-danger mb-1">{{ demande.hopital.nom }}</h6>
+                        <p class="small mb-2">Besoin de <strong>{{ demande.groupe_sanguin }}</strong> avant le {{ demande.delai|date:"d/m/Y" }}</p>
+                        {% if eligible %}
+                            <a href="{% url 'repondre_demande' demande.id %}" class="btn btn-danger btn-sm rounded-pill w-100">Je veux aider</a>
+                        {% else %}
+                            <div class="text-warning small mt-2">Éligible le {{ prochaine_date|date:"d/m/Y" }}</div>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="glass-card p-4 text-center text-white-50">Pas d'urgences compatibles en ce moment.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Onglet 3 : Historique -->
+    <div class="tab-pane fade" id="history" role="tabpanel">
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="text-danger fw-bold mb-0">Historique de mes Dons</h5>
+                <a href="{% url 'ajouter_don' %}" class="btn btn-danger btn-sm rounded-pill">➕ Enregistrer un don</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover border-0">
+                    <thead class="text-white-50">
+                        <tr>
+                            <th>Date</th>
+                            <th>Hôpital</th>
+                            <th class="text-center">Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for don in historique %}
+                        <tr style="vertical-align: middle;">
+                            <td>{{ don.date_don|date:"d M Y" }}</td>
+                            <td>{{ don.hopital.nom }}</td>
+                            <td class="text-center">
+                                {% if don.valide %}
+                                    <span class="badge bg-success">Validé</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">En attente</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center p-5 text-white-50">Aucun don enregistré. Commencez votre histoire !</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Persist active tab on reload
+    document.addEventListener("DOMContentLoaded", function() {
+        var activeTab = localStorage.getItem('donneurActiveTab');
+        if (activeTab) {
+            var tabEl = document.querySelector('button[data-bs-target="' + activeTab + '"]');
+            if (tabEl) {
+                var tab = new bootstrap.Tab(tabEl);
+                tab.show();
+            }
+        }
+        var tabButtons = document.querySelectorAll('button[data-bs-toggle="tab"]');
+        tabButtons.forEach(function(btn) {
+            btn.addEventListener('shown.bs.tab', function(e) {
+                localStorage.setItem('donneurActiveTab', e.target.getAttribute('data-bs-target'));
+            });
+        });
+    });
+</script>
+{% endblock %}

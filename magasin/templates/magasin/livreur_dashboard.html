@@ -1,0 +1,145 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Dashboard Livreur — {{ profil.user.username }}{% endblock %}
+{% block content %}
+
+<style>
+.stat-card { background: white; border-radius: 14px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); text-align: center; }
+.stat-card .stat-number { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+.stat-card .stat-label { font-size: 0.78rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; color: #999; margin-top: 0.4rem; }
+.delivery-card { background: white; border-radius: 14px; padding: 1.25rem 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: transform 0.2s; border-left: 4px solid #3498db; margin-bottom: 1rem; }
+.delivery-card:hover { transform: translateY(-2px); }
+.delivery-card.livree { border-left-color: #2ecc71; opacity: 0.75; }
+.status-badge { font-size: 0.78rem; font-weight: 600; padding: 0.3rem 0.75rem; border-radius: 50px; }
+.date-picker-row { background: white; border-radius: 12px; padding: 1rem 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 1.5rem; }
+</style>
+
+<!-- Welcome Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">🚚 Bonjour, {{ profil.user.username }} !</h2>
+        <p class="text-muted mb-0">
+            {% if profil.zone_livraison %}Zone : <strong>{{ profil.zone_livraison }}</strong> — {% endif %}
+            {% if profil.vehicule %}Véhicule : <strong>{{ profil.vehicule }}</strong>{% endif %}
+        </p>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-number text-info">{{ commandes.count }}</div>
+            <div class="stat-label">Commandes du jour</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-number text-primary">{{ total_en_cours }}</div>
+            <div class="stat-label">En livraison</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-number text-success">{{ total_livrees }}</div>
+            <div class="stat-label">Livrées (total)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-number text-muted">
+                {% if commandes %}{{ commandes|length }}{% else %}0{% endif %}
+            </div>
+            <div class="stat-label">Date sélectionnée</div>
+        </div>
+    </div>
+</div>
+
+<!-- Date filter -->
+<div class="date-picker-row d-flex align-items-center gap-3">
+    <span class="fw-semibold text-muted">📅 Livraisons du :</span>
+    <form method="GET" class="d-flex align-items-center gap-2">
+        <input type="date" name="date" id="livreur-date-filter" value="{{ date_filtre }}"
+               class="form-control form-control-sm" style="width: auto;" onchange="this.form.submit()">
+        <button type="submit" class="btn btn-primary-magasin btn-sm rounded-pill px-4">Voir</button>
+    </form>
+    {% if date_filtre %}
+        <a href="{% url 'livreur_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            Aujourd'hui
+        </a>
+    {% endif %}
+</div>
+
+<!-- Commandes List -->
+{% if commandes %}
+    <h5 class="fw-bold mb-3">
+        {{ commandes.count }} livraison{{ commandes.count|pluralize }} pour le <span class="text-primary-magasin">{{ date_filtre }}</span>
+    </h5>
+    {% for commande in commandes %}
+    <div class="delivery-card {% if commande.statut == 'livree' %}livree{% endif %}">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div class="flex-grow-1">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <h6 class="fw-bold mb-0">Commande #{{ commande.id }}</h6>
+                    {% if commande.statut == 'en_livraison' %}
+                        <span class="status-badge bg-info text-white">🚚 En livraison</span>
+                    {% elif commande.statut == 'livree' %}
+                        <span class="status-badge bg-success text-white">✅ Livrée</span>
+                    {% elif commande.statut == 'confirmee' %}
+                        <span class="status-badge bg-primary text-white">📦 Confirmée</span>
+                    {% else %}
+                        <span class="status-badge bg-warning text-dark">⏳ {{ commande.get_statut_display }}</span>
+                    {% endif %}
+                </div>
+                <div class="text-muted small mb-1">
+                    <strong>👤 Client :</strong> {{ commande.client.username }}
+                    {% if commande.client.client_magasin.telephone %}
+                        &nbsp;|&nbsp; 📞 {{ commande.client.client_magasin.telephone }}
+                    {% endif %}
+                </div>
+                {% if commande.client.client_magasin.adresse %}
+                <div class="text-muted small mb-1">
+                    <strong>📍 Adresse :</strong> {{ commande.client.client_magasin.adresse }}
+                </div>
+                {% endif %}
+                <div class="text-muted small">
+                    <strong>🛒 Articles :</strong>
+                    {% for ligne in commande.lignes.all %}
+                        {{ ligne.produit.libelle }} (×{{ ligne.quantite }}){% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </div>
+                {% if commande.note_livraison %}
+                <div class="mt-2 p-2 bg-light rounded-3 small">
+                    <strong>📝 Note :</strong> {{ commande.note_livraison }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="text-end">
+                <div class="fw-bold text-primary-magasin fs-5 mb-2">{{ commande.total }} DT</div>
+                {% if commande.statut == 'en_livraison' %}
+                <form method="POST" action="{% url 'livreur_marquer_livree' commande.pk %}"
+                      onsubmit="return confirm('Confirmer la livraison de la commande #{{ commande.id }} ?')">
+                    {% csrf_token %}
+                    <button type="submit" id="btn-livree-{{ commande.pk }}"
+                            class="btn btn-success rounded-pill fw-bold px-4">
+                        ✅ Marquer Livrée
+                    </button>
+                </form>
+                {% elif commande.statut == 'livree' %}
+                    <span class="text-success fw-semibold small">✅ Déjà livrée</span>
+                {% else %}
+                    <span class="text-muted small">En attente d'expédition</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="text-center py-5">
+    <div class="display-1 text-muted opacity-25 mb-4">📦</div>
+    <h4 class="fw-bold">Aucune livraison pour cette date</h4>
+    <p class="text-muted">Il n'y a pas de commandes assignées pour le <strong>{{ date_filtre }}</strong>.</p>
+    <p class="text-muted small">Changez la date ci-dessus ou attendez que l'admin vous assigne des livraisons.</p>
+</div>
+{% endif %}
+
+{% endblock %}

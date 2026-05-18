@@ -1,0 +1,43 @@
+{% extends 'magasin/base_magasin.html' %}
+{% load static %}
+
+{% block title %}
+    {% if object %}Modifier la Catégorie{% else %}Nouvelle Catégorie{% endif %} - Admin
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card card-magasin border-0 shadow-lg overflow-hidden">
+            <div class="card-header bg-primary-magasin text-white py-4 text-center">
+                <h3 class="fw-bold mb-0">
+                    {% if object %}Modifier la Catégorie{% else %}Ajouter une Catégorie{% endif %}
+                </h3>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="id_name" class="form-label fw-bold text-muted small text-uppercase">Nom de la Catégorie</label>
+                        <input type="text" name="name" id="id_name" class="form-control rounded-pill border-0 bg-light px-4 py-3" 
+                               value="{{ form.name.value|default:'' }}" placeholder="Ex: Informatique, Maison..." required>
+                        {% if form.name.errors %}
+                            <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2 mt-5">
+                        <button type="submit" class="btn btn-primary-magasin btn-lg rounded-pill fw-bold shadow-sm">
+                            {% if object %}Enregistrer les modifications{% else %}Créer la catégorie{% endif %}
+                        </button>
+                        <a href="{% url 'manage_categories' %}" class="btn btn-light btn-lg rounded-pill fw-bold">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Tableau de Bord - Admin{% endblock %}
+{% block content %}
+
+<!-- Page title -->
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h2 class="fw-bold text-dark">Tableau de Bord</h2>
+        <p class="text-muted">Aperçu général de votre boutique.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'admin_gerer_commandes' %}?statut=en_attente" class="btn btn-warning btn-sm rounded-pill fw-bold px-4">
+            ⏳ {{ commandes_en_attente }} en attente
+        </a>
+        <a href="{% url 'admin_gerer_commandes' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-4">
+            📋 Voir toutes les commandes
+        </a>
+    </div>
+</div>
+
+<!-- General statistics cards -->
+<div class="row mb-5">
+    <!-- Revenue -->
+    <div class="col-md-3 mb-3">
+        <div class="card card-magasin border-0 shadow-sm text-center h-100 py-4">
+            <h6 class="text-muted text-uppercase mb-2">Revenus Totaux</h6>
+            <h2 class="fw-bold text-primary-magasin">{{ total_revenus }} DT</h2>
+        </div>
+    </div>
+
+    <!-- Total Orders -->
+    <div class="col-md-3 mb-3">
+        <div class="card card-magasin border-0 shadow-sm text-center h-100 py-4">
+            <h6 class="text-muted text-uppercase mb-2">Commandes</h6>
+            <h2 class="fw-bold text-dark">{{ total_commandes }}</h2>
+        </div>
+    </div>
+
+    <!-- Total Products -->
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'manage_produits' %}" class="text-decoration-none">
+            <div class="card card-magasin border-0 shadow-sm text-center h-100 py-4" style="transition: transform 0.2s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <h6 class="text-muted text-uppercase mb-2">Produits</h6>
+                <h2 class="fw-bold text-dark">{{ total_produits }}</h2>
+                <small class="text-primary-magasin">Gérer les produits →</small>
+            </div>
+        </a>
+    </div>
+
+    <!-- Active Promos -->
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'manage_promos' %}" class="text-decoration-none">
+            <div class="card card-magasin border-0 shadow-sm text-center h-100 py-4" style="transition: transform 0.2s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <h6 class="text-muted text-uppercase mb-2">Promos Actives</h6>
+                <h2 class="fw-bold text-success">{{ promos_actives }}</h2>
+                <small class="text-primary-magasin">Gérer les codes →</small>
+            </div>
+        </a>
+    </div>
+
+    <!-- Total Fournisseurs -->
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'manage_fournisseurs' %}" class="text-decoration-none">
+            <div class="card card-magasin border-0 shadow-sm text-center h-100 py-4" style="transition: transform 0.2s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <h6 class="text-muted text-uppercase mb-2">Fournisseurs</h6>
+                <h2 class="fw-bold text-dark">{{ total_fournisseurs }}</h2>
+                <small class="text-primary-magasin">Gérer les fournisseurs →</small>
+            </div>
+        </a>
+    </div>
+
+    <!-- Total Categories -->
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'manage_categories' %}" class="text-decoration-none">
+            <div class="card card-magasin border-0 shadow-sm text-center h-100 py-4" style="transition: transform 0.2s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <h6 class="text-muted text-uppercase mb-2">Catégories</h6>
+                <h2 class="fw-bold text-dark">{{ total_categories }}</h2>
+                <small class="text-primary-magasin">Gérer les catégories →</small>
+            </div>
+        </a>
+    </div>
+
+    <!-- Active Livreurs -->
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'admin_gerer_livreurs' %}" class="text-decoration-none">
+            <div class="card card-magasin border-0 shadow-sm text-center h-100 py-4" style="transition: transform 0.2s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <h6 class="text-muted text-uppercase mb-2">Livreurs Actifs</h6>
+                <h2 class="fw-bold text-success">{{ total_livreurs }}</h2>
+                <small class="text-primary-magasin">Gérer les livreurs →</small>
+            </div>
+        </a>
+    </div>
+
+    <!-- Commandes en attente -->
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'admin_gerer_commandes' %}?statut=en_attente" class="text-decoration-none">
+            <div class="card card-magasin border-0 shadow-sm text-center h-100 py-4" style="transition: transform 0.2s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                <h6 class="text-muted text-uppercase mb-2">En Attente</h6>
+                <h2 class="fw-bold text-warning">{{ commandes_en_attente }}</h2>
+                <small class="text-primary-magasin">Gérer les commandes →</small>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Orders -->
+    <div class="col-lg-8 mb-4">
+        <div class="card card-magasin border-0 shadow-sm overflow-hidden h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold mb-0">Commandes Récentes</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-muted small">
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>Client</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th class="text-end pe-4">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for commande in commandes_recentes %}
+                        <tr>
+                            <td class="ps-4">#{{ commande.id }}</td>
+                            <td><strong>{{ commande.client.username }}</strong></td>
+                            <td>{{ commande.date_commande|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if commande.statut == 'en_attente' %}
+                                    <span class="badge bg-warning text-dark px-2 py-1 rounded-pill">En attente</span>
+                                {% elif commande.statut == 'livree' %}
+                                    <span class="badge bg-success px-2 py-1 rounded-pill">Livrée</span>
+                                {% elif commande.statut == 'annulee' %}
+                                    <span class="badge bg-danger px-2 py-1 rounded-pill">Annulée</span>
+                                {% else %}
+                                    <span class="badge bg-info px-2 py-1 rounded-pill">{{ commande.get_statut_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4 fw-bold">{{ commande.total }} DT</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">Aucune commande récente.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Warning -->
+    <div class="col-lg-4 mb-4">
+        <div class="card card-magasin border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-danger">⚠️ Stock Faible</h5>
+                <span class="badge bg-danger rounded-pill">{{ produits_faible_stock.count }}</span>
+            </div>
+            <div class="card-body p-0">
+                {% if produits_faible_stock %}
+                <div class="list-group list-group-flush">
+                    {% for produit in produits_faible_stock %}
+                    <a href="{% url 'produit_update' produit.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                        <div>
+                            <h6 class="mb-0 fw-bold">{{ produit.libelle }}</h6>
+                            <small class="text-muted">{{ produit.categorie.name }}</small>
+                        </div>
+                        <span class="badge bg-danger px-2 py-1">
+                            {{ produit.stock }} restants
+                        </span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-success">
+                    <p class="mb-0 fw-bold">Tous vos produits sont bien approvisionnés !</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

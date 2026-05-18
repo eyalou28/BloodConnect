@@ -1,0 +1,188 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Commande #{{ commande.id }} - Détails{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center py-5">
+    <div class="col-lg-10">
+        <div class="card card-magasin border-0 shadow-lg p-5">
+            
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-5 border-bottom pb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Détails de la Commande #{{ commande.id }}</h2>
+                    <p class="text-muted mb-0">Passée le {{ commande.date_commande|date:"d F Y à H:i" }}</p>
+                </div>
+                <div class="text-end">
+                    {% if commande.statut == 'annulee' %}
+                        <span class="badge bg-danger px-4 py-2 rounded-pill fs-6">Commande Annulée</span>
+                    {% else %}
+                        <span class="badge bg-primary-magasin px-4 py-2 rounded-pill fs-6">{{ commande.get_statut_display }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if commande.statut == 'annulee' %}
+                <div class="alert alert-danger border-0 rounded-4 p-4 mb-5 shadow-sm d-flex align-items-center">
+                    <span class="display-6 me-3">🚫</span>
+                    <div>
+                        <h5 class="fw-bold mb-1">Cette commande a été annulée.</h5>
+                        <p class="small mb-0 opacity-75">Les produits ont été remis en stock et aucun paiement ne sera effectué.</p>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Visual Stepper -->
+                <div class="stepper-wrapper mb-5">
+                    <div class="stepper-item {% if commande.statut == 'en_attente' or commande.statut == 'confirmee' or commande.statut == 'en_livraison' or commande.statut == 'livree' %}completed{% endif %} {% if commande.statut == 'en_attente' %}active{% endif %}">
+                        <div class="step-counter">{% if commande.statut != 'en_attente' %}✓{% else %}1{% endif %}</div>
+                        <div class="step-name">En attente</div>
+                    </div>
+                    <div class="stepper-item {% if commande.statut == 'confirmee' or commande.statut == 'en_livraison' or commande.statut == 'livree' %}completed{% endif %} {% if commande.statut == 'confirmee' %}active{% endif %}">
+                        <div class="step-counter">{% if commande.statut == 'en_livraison' or commande.statut == 'livree' %}✓{% else %}2{% endif %}</div>
+                        <div class="step-name">Confirmée</div>
+                    </div>
+                    <div class="stepper-item {% if commande.statut == 'en_livraison' or commande.statut == 'livree' %}completed{% endif %} {% if commande.statut == 'en_livraison' %}active{% endif %}">
+                        <div class="step-counter">{% if commande.statut == 'livree' %}✓{% else %}3{% endif %}</div>
+                        <div class="step-name">En livraison</div>
+                    </div>
+                    <div class="stepper-item {% if commande.statut == 'livree' %}completed active{% endif %}">
+                        <div class="step-counter">{% if commande.statut == 'livree' %}✓{% else %}4{% endif %}</div>
+                        <div class="step-name">Livrée</div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex gap-3 mb-5">
+                    <a href="{% url 'telecharger_facture' commande.pk %}" class="btn btn-primary-magasin px-4 py-2 rounded-pill fw-bold">
+                        📄 Télécharger la facture PDF
+                    </a>
+                    
+                    {% if commande.statut == 'en_attente' %}
+                        <form action="{% url 'annuler_commande' commande.pk %}" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir annuler cette commande ?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger px-4 py-2 rounded-pill fw-bold">
+                                🗑️ Annuler la commande
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Items Table -->
+            <div class="table-responsive mb-5">
+                <table class="table align-middle">
+                    <thead class="text-muted small text-uppercase">
+                        <tr>
+                            <th>Produit</th>
+                            <th class="text-center">Prix Unitaire</th>
+                            <th class="text-center">Quantité</th>
+                            <th class="text-end">Sous-total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="border-top-0">
+                        {% for ligne in commande.lignes.all %}
+                        <tr>
+                            <td class="py-4">
+                                <div class="d-flex align-items-center">
+                                    {% if ligne.produit.image %}
+                                        <img src="{{ ligne.produit.image.url }}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                    {% endif %}
+                                    <span class="fw-bold text-dark">{{ ligne.produit.libelle }}</span>
+                                </div>
+                            </td>
+                            <td class="text-center text-muted">{{ ligne.prix_unitaire }} DT</td>
+                            <td class="text-center">{{ ligne.quantite }}</td>
+                            <td class="text-end fw-bold">{{ ligne.get_sous_total }} DT</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer Total -->
+            <div class="row justify-content-end pt-4 border-top">
+                <div class="col-md-5">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted h6">Total de la commande</span>
+                        <span class="h4 fw-bold text-primary-magasin">{{ commande.total }} DT</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 text-center">
+                <a href="{% url 'historique_commandes' %}" class="btn btn-outline-secondary px-5 rounded-pill">
+                    ← Retour à l'historique
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Stepper CSS */
+    .stepper-wrapper {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        position: relative;
+    }
+    .stepper-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        z-index: 1;
+    }
+    .stepper-item::before {
+        position: absolute;
+        content: "";
+        border-bottom: 2px solid #e0e0e0;
+        width: 100%;
+        top: 20px;
+        left: -50%;
+        z-index: -1;
+    }
+    .stepper-item:first-child::before { content: none; }
+    .step-counter {
+        position: relative;
+        z-index: 5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #f4f7f6;
+        border: 2px solid #e0e0e0;
+        margin-bottom: 6px;
+        font-weight: bold;
+        color: #999;
+        transition: all 0.3s;
+    }
+    .step-name { color: #999; font-size: 0.85rem; font-weight: 600; }
+    
+    .stepper-item.completed .step-counter {
+        background-color: #2ecc71;
+        border-color: #2ecc71;
+        color: white;
+    }
+    .stepper-item.completed .step-name { color: #2ecc71; }
+    .stepper-item.completed::before { border-color: #2ecc71; }
+    
+    .stepper-item.active .step-counter {
+        background-color: #3498db;
+        border-color: #3498db;
+        color: white;
+        box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.2);
+        animation: pulse 2s infinite;
+    }
+    .stepper-item.active .step-name { color: #3498db; font-weight: 700; }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+</style>
+
+{% endblock %}

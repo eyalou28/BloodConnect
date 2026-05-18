@@ -1,0 +1,241 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Dashboard Hôpital - BloodConnect{% endblock %}
+
+{% block content %}
+<style>
+    .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+    }
+    .nav-tabs {
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+    .nav-link {
+        color: #ffb3c6 !important;
+        font-weight: 600;
+        border: none !important;
+        padding: 12px 25px !important;
+        transition: all 0.3s ease;
+    }
+    .nav-link.active {
+        background: transparent !important;
+        color: #ff4c79 !important;
+        border-bottom: 3px solid #ff4c79 !important;
+    }
+    .nav-link:hover {
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+    }
+</style>
+
+<!-- Header Premium (Infos Personnelles) -->
+<div class="glass-card p-4 mb-4 shadow-lg border-danger">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="text-danger mb-1">{{ hopital.nom }}</h1>
+            <p class="text-white-50 mb-0">
+                <i class="bi bi-geo-alt"></i> {{ hopital.ville }} — {{ hopital.adresse }}
+            </p>
+            {% if not hopital.valide %}
+                <div class="badge bg-warning text-dark mt-2">⏳ En attente de validation</div>
+            {% else %}
+                <div class="badge bg-success mt-2">✅ Établissement Certifié</div>
+            {% endif %}
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="d-flex flex-column gap-2">
+                <a href="{% url 'ajouter_demande' %}" class="btn btn-danger rounded-pill">
+                    ➕ Nouvelle Demande
+                </a>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'ajouter_campagne' %}" class="btn btn-outline-danger btn-sm rounded-pill flex-grow-1">
+                        📢 Campagne
+                    </a>
+                    <a href="{% url 'modifier_profil' %}" class="btn btn-outline-light btn-sm rounded-pill flex-grow-1">
+                        ✏️ Profil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Barre d'onglets -->
+<ul class="nav nav-tabs mb-4 justify-content-center" id="hopitalTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="demandes-tab" data-bs-toggle="tab" data-bs-target="#demandes" type="button" role="tab">Demandes Urgentes</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="campagnes-tab" data-bs-toggle="tab" data-bs-target="#campagnes" type="button" role="tab">Mes Campagnes</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="validation-tab" data-bs-toggle="tab" data-bs-target="#validation" type="button" role="tab">
+            Dons à Valider 
+            {% if reponses_en_attente %}
+                <span class="badge rounded-pill bg-danger ms-1" style="font-size: 9px;">{{ reponses_en_attente|length }}</span>
+            {% endif %}
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="hopitalTabsContent">
+    
+    <!-- Onglet 1 : Demandes Urgentes -->
+    <div class="tab-pane fade show active" id="demandes" role="tabpanel">
+        <div class="glass-card p-4 mb-4">
+            <h5 class="text-danger fw-bold mb-4">Demandes ACTIVES</h5>
+            {% if demandes_actives %}
+            <div class="table-responsive">
+                <table class="table table-dark table-hover">
+                    <thead class="text-white-50">
+                        <tr>
+                            <th>Groupe</th>
+                            <th>Reste</th>
+                            <th>Délai</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in demandes_actives %}
+                        <tr style="vertical-align: middle;">
+                            <td><span class="badge bg-danger">{{ d.groupe_sanguin }}</span></td>
+                            <td>{{ d.quantite }} poches</td>
+                            <td>{{ d.delai|date:"d M Y" }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="{% url 'modifier_demande' d.id %}" class="btn btn-sm btn-outline-info">Modifier</a>
+                                    <form method="post" action="{% url 'cloturer_demande' d.id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Clôturer cette demande ?')">Clôturer</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="text-center text-white-50 p-4">Aucune demande active en cours.</p>
+            {% endif %}
+        </div>
+
+        <div class="glass-card p-4">
+            <h5 class="text-white-50 fw-bold mb-3 small">Historique des demandes clôturées</h5>
+            <div class="row g-2">
+                {% for demande in demandes_cloturees %}
+                <div class="col-md-6">
+                    <div class="p-2 rounded-3 border border-secondary small opacity-75">
+                        <span class="badge bg-secondary me-2">{{ demande.groupe_sanguin }}</span>
+                        {{ demande.delai|date:"d M Y" }} — {{ demande.description|truncatechars:30 }}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-white-50 small">Aucun historique.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Onglet 2 : Mes Campagnes -->
+    <div class="tab-pane fade" id="campagnes" role="tabpanel">
+        <div class="row">
+            {% for campagne in mes_campagnes %}
+            <div class="col-md-6 mb-4">
+                <div class="glass-card overflow-hidden h-100">
+                    <div class="bg-danger p-3 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold text-white">{{ campagne.nom }}</h6>
+                        <span class="badge bg-white text-danger">{{ campagne.date|date:"d M Y" }}</span>
+                    </div>
+                    <div class="p-3">
+                        <p class="small mb-2">📍 <strong>Lieu :</strong> {{ campagne.lieu }}</p>
+                        <div class="mb-3 d-flex gap-2">
+                            {% if campagne.location_latitude %}
+                                <span class="badge bg-success-subtle text-success border border-success">✓ Planifié</span>
+                            {% else %}
+                                <span class="badge bg-warning-subtle text-warning border border-warning">⚠ À configurer</span>
+                            {% endif %}
+                            <a href="{% url 'modifier_campagne_lieu' campagne.id %}" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">Modifier 📍</a>
+                        </div>
+                        
+                        <h6 class="small fw-bold text-danger border-bottom pb-1">Inscrits ({{ campagne.inscription_set.count }})</h6>
+                        <div style="max-height: 150px; overflow-y: auto;">
+                            {% for inscription in campagne.inscription_set.all %}
+                                <div class="d-flex justify-content-between align-items-center mb-2 small">
+                                    <span>{{ inscription.donneur.user.username }} ({{ inscription.creneau_horaire }})</span>
+                                    {% if inscription.present %}
+                                        <span class="text-success">✔️</span>
+                                    {% else %}
+                                        <form method="post" action="{% url 'marquer_presence' inscription.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-xs btn-outline-success py-0 px-2" style="font-size: 10px;">Valider</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            {% empty %}
+                                <p class="text-white-50 small text-center mt-2">Aucun inscrit.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center p-5 glass-card">
+                <p class="text-white-50">Vous n'avez pas encore créé de campagne mobile.</p>
+                <a href="{% url 'ajouter_campagne' %}" class="btn btn-outline-danger btn-sm rounded-pill">Créer ma première campagne</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Onglet 3 : Validation des Dons -->
+    <div class="tab-pane fade" id="validation" role="tabpanel">
+        <div class="glass-card p-4">
+            <h5 class="text-danger fw-bold mb-4">Réponses aux Appels d'Urgence</h5>
+            {% if reponses_en_attente %}
+                {% for r in reponses_en_attente %}
+                <div class="glass-card p-3 mb-3 d-flex justify-content-between align-items-center" style="background: rgba(255,255,255,0.08);">
+                    <div>
+                        <h6 class="mb-1 fw-bold">{{ r.donneur.user.get_full_name|default:r.donneur.user.username }} 
+                            <span class="badge bg-danger ms-2">{{ r.donneur.groupe_sanguin }}</span>
+                        </h6>
+                        <p class="small text-white-50 mb-0">Pour la demande : {{ r.demande.groupe_sanguin }} | Répondu le {{ r.date_reponse|date:"d/m H:i" }}</p>
+                    </div>
+                    <form method="POST" action="{% url 'valider_reponse' r.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">Valider le don ✅</button>
+                    </form>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center p-5">
+                    <div class="display-4 mb-3">📋</div>
+                    <p class="text-white-50">Aucun donneur en attente de validation pour le moment.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Persist active tab on reload
+    document.addEventListener("DOMContentLoaded", function() {
+        var activeTab = localStorage.getItem('hopitalActiveTab');
+        if (activeTab) {
+            var tabEl = document.querySelector('button[data-bs-target="' + activeTab + '"]');
+            if (tabEl) {
+                var tab = new bootstrap.Tab(tabEl);
+                tab.show();
+            }
+        }
+        var tabButtons = document.querySelectorAll('button[data-bs-toggle="tab"]');
+        tabButtons.forEach(function(btn) {
+            btn.addEventListener('shown.bs.tab', function(e) {
+                localStorage.setItem('hopitalActiveTab', e.target.getAttribute('data-bs-target'));
+            });
+        });
+    });
+</script>
+{% endblock %}

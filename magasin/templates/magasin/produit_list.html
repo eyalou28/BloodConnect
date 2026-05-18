@@ -1,0 +1,190 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Boutique - Nos Produits{% endblock %}
+{% block content %}
+
+<div class="row align-items-center mb-5">
+    <div class="col-md-8">
+        <h1 class="fw-bold text-dark">
+            {% if request.GET.q %}Résultats pour "{{ request.GET.q }}"{% else %}Découvrez nos produits{% endif %}
+        </h1>
+        <p class="text-muted">Explorez notre catalogue et trouvez votre bonheur.</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+        <a href="{% url 'search_by_image' %}" class="btn btn-primary-magasin rounded-pill px-4 py-2 shadow-sm fw-bold">
+            <span class="me-2">📸</span> Rechercher par Image AI
+        </a>
+    </div>
+</div>
+
+<!-- Filters and Sorting Bar -->
+<div class="card card-magasin border-0 shadow-sm p-4 mb-5">
+    <form method="GET" class="row g-3 align-items-end">
+        <!-- Preserve Search Query -->
+        {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
+        
+        <div class="col-md-2">
+            <label class="form-label small fw-bold text-muted text-uppercase">Prix Min</label>
+            <input type="number" name="prix_min" class="form-control rounded-pill border-0 bg-light" placeholder="0" value="{{ request.GET.prix_min }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-bold text-muted text-uppercase">Prix Max</label>
+            <input type="number" name="prix_max" class="form-control rounded-pill border-0 bg-light" placeholder="999" value="{{ request.GET.prix_max }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold text-muted text-uppercase">Disponibilité</label>
+            <div class="form-check form-switch pt-2">
+                <input class="form-check-input" type="checkbox" name="stock" value="1" id="stockFilter" {% if request.GET.stock == '1' %}checked{% endif %}>
+                <label class="form-check-label small" for="stockFilter">En stock uniquement</label>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-bold text-muted text-uppercase">Trier par</label>
+            <select name="tri" class="form-select rounded-pill border-0 bg-light">
+                <option value="">Pertinence</option>
+                <option value="prix_asc" {% if request.GET.tri == 'prix_asc' %}selected{% endif %}>Prix croissant</option>
+                <option value="prix_desc" {% if request.GET.tri == 'prix_desc' %}selected{% endif %}>Prix décroissant</option>
+                <option value="nouveautes" {% if request.GET.tri == 'nouveautes' %}selected{% endif %}>Nouveautés</option>
+                <option value="nom" {% if request.GET.tri == 'nom' %}selected{% endif %}>Nom A→Z</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary-magasin rounded-pill px-4 flex-grow-1">Filtrer</button>
+            <a href="{% url 'produit_list' %}" class="btn btn-light rounded-pill px-3" title="Réinitialiser">🔄</a>
+        </div>
+    </form>
+</div>
+
+<!-- Category Tabs -->
+<div class="mb-4">
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary-magasin px-4 rounded-pill filter-btn active" data-category="all">Tous</button>
+        {% for category in categories %}
+            <button class="btn btn-outline-primary px-4 rounded-pill filter-btn" data-category="cat-{{ category.id }}">
+                {{ category.name }}
+            </button>
+        {% endfor %}
+    </div>
+</div>
+
+<div id="products-container">
+    {% for category in categories %}
+        {% with cat_products=category.produit_set.all %}
+        {% if cat_products %}
+        {% comment %} Check if any product in this category matches the current filters {% endcomment %}
+        <div class="category-section mb-5" id="cat-{{ category.id }}">
+            <div class="d-flex align-items-center mb-4">
+                <h3 class="fw-bold text-dark mb-0 me-3">{{ category.name }}</h3>
+                <div class="flex-grow-1 border-top border-2 opacity-10"></div>
+            </div>
+            
+            <div class="row g-4">
+                {% for produit in produits %}
+                    {% if produit.categorie == category %}
+                    <div class="col-md-4 col-lg-3 product-card-item">
+                        <div class="card h-100 card-magasin border-0 shadow-sm overflow-hidden">
+                            <div class="position-relative">
+                                {% if produit.image %}
+                                    <img src="{{ produit.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <span class="text-muted">Pas d'image</span>
+                                    </div>
+                                {% endif %}
+                                <!-- Wishlist Heart -->
+                                <a href="{% url 'toggle_wishlist' produit.pk %}" class="btn btn-white shadow-sm rounded-circle position-absolute top-0 end-0 m-3 p-2 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                                    {% if produit.id in wishlist_ids %}
+                                        <span class="text-danger">❤️</span>
+                                    {% else %}
+                                        <span class="text-muted">🤍</span>
+                                    {% endif %}
+                                </a>
+                            </div>
+                            <div class="card-body p-4 d-flex flex-column">
+                                <h5 class="card-title fw-bold text-dark mb-1">{{ produit.libelle }}</h5>
+                                <p class="text-muted small mb-3 text-truncate">{{ produit.description }}</p>
+                                <div class="mt-auto">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span class="h5 fw-bold text-primary-magasin mb-0">{{ produit.prix }} DT</span>
+                                        <span class="small {% if produit.stock == 0 %}text-danger{% else %}text-success{% endif %}">
+                                            {% if produit.stock == 0 %}Rupture{% else %}En stock{% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'produit_detail' produit.pk %}" 
+                                           id="voir-detail-{{ produit.pk }}"
+                                           class="btn btn-outline-primary rounded-pill fw-semibold flex-fill">
+                                            Détail
+                                        </a>
+                                        {% if produit.stock > 0 %}
+                                        <form method="POST" action="{% url 'ajouter_au_panier' produit.pk %}" class="flex-fill m-0">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                    id="commander-{{ produit.pk }}"
+                                                    class="btn btn-primary-magasin rounded-pill fw-semibold w-100">
+                                                🛒 Commander
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <button class="btn btn-secondary rounded-pill fw-semibold flex-fill" disabled>
+                                            Rupture
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% endwith %}
+    {% empty %}
+        <div class="text-center py-5">
+            <div class="display-1 text-muted mb-4">🛒</div>
+            <h3>Aucun produit trouvé.</h3>
+            <p class="text-muted">Essayez d'autres filtres ou une autre recherche.</p>
+        </div>
+    {% endfor %}
+</div>
+
+{% if not produits %}
+    <div class="text-center py-5">
+        <div class="display-1 text-muted mb-4">🔍</div>
+        <h3>Aucun produit ne correspond à votre recherche.</h3>
+        <p class="text-muted">Vérifiez l'orthographe ou réinitialisez les filtres.</p>
+        <a href="{% url 'produit_list' %}" class="btn btn-primary-magasin px-5 py-3 rounded-pill fw-bold mt-4">
+            Voir tous les produits
+        </a>
+    </div>
+{% endif %}
+
+<script>
+    document.querySelectorAll('.filter-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            const category = button.getAttribute('data-category');
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active', 'btn-primary-magasin'));
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.add('btn-outline-primary'));
+            button.classList.add('active', 'btn-primary-magasin');
+            button.classList.remove('btn-outline-primary');
+            document.querySelectorAll('.category-section').forEach(section => {
+                if (category === 'all' || section.id === category) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        });
+    });
+</script>
+
+<style>
+    .filter-btn.active { background-color: var(--primary-magasin) !important; color: white !important; border-color: var(--primary-magasin) !important; }
+    .category-section { animation: fadeIn 0.4s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .btn-white { background-color: white; border: none; }
+    .btn-white:hover { transform: scale(1.1); }
+</style>
+
+{% endblock %}

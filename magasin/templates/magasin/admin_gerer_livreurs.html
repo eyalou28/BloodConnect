@@ -1,0 +1,97 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Gestion des Livreurs — Admin{% endblock %}
+{% block content %}
+
+<style>
+.livreur-card { background: white; border-radius: 14px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); transition: transform 0.2s, box-shadow 0.2s; }
+.livreur-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+.livreur-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #3498db, #2ecc71); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: white; font-weight: 700; flex-shrink: 0; }
+.tag-pill { background: #f4f7f6; border-radius: 50px; padding: 0.2rem 0.65rem; font-size: 0.75rem; font-weight: 600; color: #555; }
+.active-dot { width: 8px; height: 8px; background: #2ecc71; border-radius: 50%; display: inline-block; }
+.inactive-dot { width: 8px; height: 8px; background: #e74c3c; border-radius: 50%; display: inline-block; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">🚚 Gestion des Livreurs</h2>
+        <p class="text-muted mb-0">{{ livreurs.count }} livreur{{ livreurs.count|pluralize:"s" }} enregistré{{ livreurs.count|pluralize:"s" }}</p>
+    </div>
+    <a href="{% url 'admin_livreur_create' %}" class="btn btn-primary-magasin px-4 py-2 rounded-pill fw-bold">
+        ➕ Nouveau Livreur
+    </a>
+</div>
+
+{% if livreurs %}
+<div class="row g-3">
+    {% for profil in livreurs %}
+    <div class="col-md-6 col-lg-4">
+        <div class="livreur-card">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="livreur-avatar">{{ profil.user.username|first|upper }}</div>
+                <div>
+                    <h6 class="fw-bold mb-0">{{ profil.user.username }}</h6>
+                    <small class="text-muted">{{ profil.user.email|default:"Pas d'email" }}</small>
+                </div>
+                <div class="ms-auto">
+                    {% if profil.actif %}
+                        <span class="active-dot"></span> <small class="text-success fw-semibold">Actif</small>
+                    {% else %}
+                        <span class="inactive-dot"></span> <small class="text-danger fw-semibold">Inactif</small>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% if profil.vehicule %}
+                    <span class="tag-pill">🚗 {{ profil.vehicule }}</span>
+                {% endif %}
+                {% if profil.zone_livraison %}
+                    <span class="tag-pill">📍 {{ profil.zone_livraison }}</span>
+                {% endif %}
+                {% if profil.telephone %}
+                    <span class="tag-pill">📞 {{ profil.telephone }}</span>
+                {% endif %}
+            </div>
+
+            <div class="d-flex gap-2 mb-3">
+                <div class="text-center flex-fill bg-light rounded-3 py-2">
+                    <div class="fw-bold text-info">{{ profil.user.commandes_a_livrer.filter.count|default:"0" }}</div>
+                    <div class="small text-muted">En livraison</div>
+                </div>
+                <div class="text-center flex-fill bg-light rounded-3 py-2">
+                    <div class="fw-bold text-success">
+                        {{ profil.user.commandes_a_livrer.all.count }}
+                    </div>
+                    <div class="small text-muted">Total</div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a href="{% url 'admin_livreur_update' profil.pk %}"
+                   class="btn btn-outline-primary btn-sm rounded-pill fw-semibold flex-grow-1">
+                    ✏️ Modifier
+                </a>
+                <form method="POST" action="{% url 'admin_livreur_delete' profil.pk %}"
+                      onsubmit="return confirm('Supprimer le livreur {{ profil.user.username }} ? Ses commandes seront désassignées.')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill fw-semibold">
+                        🗑️
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div class="display-1 text-muted opacity-25 mb-4">🚚</div>
+    <h4 class="fw-bold">Aucun livreur enregistré</h4>
+    <p class="text-muted">Créez votre premier livreur pour commencer à assigner des livraisons.</p>
+    <a href="{% url 'admin_livreur_create' %}" class="btn btn-primary-magasin px-5 py-2 rounded-pill fw-bold mt-2">
+        ➕ Créer un livreur
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

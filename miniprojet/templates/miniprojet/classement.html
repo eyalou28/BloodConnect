@@ -1,0 +1,79 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Mur des Héros - BloodConnect{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row mb-5 text-center">
+        <div class="col-12">
+            <h1 class="display-4 fw-bold text-danger">🏆 Mur des Héros</h1>
+            <p class="lead text-muted">Découvrez et célébrez nos donneurs les plus engagés qui sauvent des vies au quotidien.</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0 text-center align-middle">
+                        <thead class="table-danger text-white">
+                            <tr>
+                                <th>Rang</th>
+                                <th>Donneur</th>
+                                <th>Dons Validés</th>
+                                <th>Meilleur Badge</th>
+                                <th>Tous les Badges</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in top_donneurs %}
+                            <tr {% if forloop.counter == 1 %}class="table-warning"{% elif forloop.counter == 2 %}class="table-light"{% elif forloop.counter == 3 %}class="table-danger opacity-75"{% endif %}>
+                                <td>
+                                    <strong class="fs-5">
+                                        {% if forloop.counter == 1 %}🥇
+                                        {% elif forloop.counter == 2 %}🥈
+                                        {% elif forloop.counter == 3 %}🥉
+                                        {% else %}#{{ forloop.counter }}
+                                        {% endif %}
+                                    </strong>
+                                </td>
+                                <td class="fw-bold">{{ record.donneur.user.username|title }}</td>
+                                <td><span class="badge bg-primary rounded-pill px-3">{{ record.dons }} dons</span></td>
+                                <td>
+                                    {% if record.meilleur_badge %}
+                                    <span class="badge bg-{{record.meilleur_badge.couleur}} px-3 py-2 rounded-pill shadow-sm">
+                                        {{ record.meilleur_badge.icone }} {{ record.meilleur_badge.nom }}
+                                    </span>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                        {% for d_badge in record.badges %}
+                                        <span class="badge bg-{{d_badge.badge.couleur}}" title="{{ d_badge.badge.nom }}">
+                                            {{ d_badge.badge.icone }}
+                                        </span>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="py-5 text-muted">
+                                    Aucun héros enregistré pour le moment. Soyez le premier !
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="{% url 'liste_campagnes' %}" class="btn btn-danger btn-lg px-5 shadow-sm">Je veux sauver des vies</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

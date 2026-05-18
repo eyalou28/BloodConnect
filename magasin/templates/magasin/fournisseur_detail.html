@@ -1,0 +1,42 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Détail Fournisseur - {{ fournisseur.nom }}{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-7">
+        <div class="card card-magasin border-0 shadow-sm bg-white">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h4 class="mb-0 text-primary-magasin fw-bold">🤝 Détail Fournisseur</h4>
+            </div>
+            <div class="card-body p-5">
+                <h2 class="fw-bold mb-4 text-dark">{{ fournisseur.nom }}</h2>
+                <div class="mb-4">
+                    <span class="text-muted small d-block text-uppercase fw-bold">Email</span>
+                    <p class="fs-5">{{ fournisseur.email }}</p>
+                </div>
+                <div class="mb-4">
+                    <span class="text-muted small d-block text-uppercase fw-bold">Téléphone</span>
+                    <p class="fs-5">{{ fournisseur.telephone }}</p>
+                </div>
+                <div class="mb-5">
+                    <span class="text-muted small d-block text-uppercase fw-bold">Adresse</span>
+                    <p class="text-muted">{{ fournisseur.adresse }}</p>
+                </div>
+                
+                <div class="d-flex align-items-center gap-3 border-top pt-4">
+                    <a href="{% url 'fournisseur_update' fournisseur.pk %}" class="btn btn-warning px-4 text-white fw-bold">
+                        ✏️ Modifier
+                    </a>
+                    <a href="{% url 'fournisseur_delete' fournisseur.pk %}" class="btn btn-outline-danger px-4 fw-bold">
+                        🗑️ Supprimer
+                    </a>
+                    <a href="{% url 'fournisseur_list' %}" class="btn btn-link ms-auto text-muted text-decoration-none">
+                        ← Retour
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

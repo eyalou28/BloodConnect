@@ -1,0 +1,158 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Recherche par Image - Magasin{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center mb-5">
+            <h1 class="fw-bold text-dark mb-3">Recherche Visuelle AI</h1>
+            <p class="text-muted lead">Téléchargez l'image d'un produit pour trouver des articles similaires dans notre catalogue.</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-magasin border-0 shadow-lg p-5">
+                <form action="{% url 'search_by_image' %}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                    {% csrf_token %}
+                    <div class="upload-area mb-4 p-4 border-2 border-dashed rounded-4 text-center" id="dropZone">
+                        <input type="file" name="image" id="imageInput" class="d-none" accept="image/*" required>
+                        <div id="previewContainer" class="d-none mb-3">
+                            <img id="imagePreview" src="#" alt="Aperçu" class="img-fluid rounded-3 shadow-sm" style="max-height: 250px;">
+                        </div>
+                        <div id="uploadInstructions">
+                            <div class="display-4 text-primary-magasin mb-3">📸</div>
+                            <h5 class="fw-bold">Cliquez ou déposez votre image ici</h5>
+                            <p class="text-muted small">JPG, PNG (Max 5MB)</p>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary rounded-pill mt-2" onclick="document.getElementById('imageInput').click()">
+                            Choisir un fichier
+                        </button>
+                    </div>
+
+                    <div id="loadingOverlay" class="d-none text-center mb-4">
+                        <div class="spinner-border text-primary-magasin mb-3" role="status">
+                            <span class="visually-hidden">Analyse en cours...</span>
+                        </div>
+                        <p class="fw-bold text-primary-magasin">L'AI analyse votre image...</p>
+                        <div class="progress rounded-pill" style="height: 10px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary-magasin" role="progressbar" style="width: 100%"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary-magasin btn-lg rounded-pill fw-bold shadow" id="submitBtn">
+                            Lancer la recherche AI
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-4 text-center">
+                    <a href="{% url 'produit_list' %}" class="text-decoration-none text-muted small">
+                        ← Retour à la liste des produits
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .upload-area {
+        border: 2px dashed #dee2e6;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        background-color: #f8f9fa;
+    }
+    .upload-area:hover, .upload-area.dragover {
+        border-color: var(--primary-magasin);
+        background-color: rgba(var(--primary-magasin-rgb), 0.05);
+    }
+    .border-dashed { border-style: dashed !important; }
+    #loadingOverlay p { transition: opacity 0.3s ease; }
+</style>
+
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewContainer = document.getElementById('previewContainer');
+    const uploadInstructions = document.getElementById('uploadInstructions');
+    const uploadForm = document.getElementById('uploadForm');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const submitBtn = document.getElementById('submitBtn');
+    const dropZone = document.getElementById('dropZone');
+
+    imageInput.onchange = evt => {
+        const [file] = imageInput.files;
+        if (file) {
+            imagePreview.src = URL.createObjectURL(file);
+            previewContainer.classList.remove('d-none');
+            uploadInstructions.classList.add('d-none');
+        }
+    };
+
+    const loadingText = document.querySelector('#loadingOverlay p');
+    const messages = [
+        "L'AI analyse les formes de votre image...",
+        "Identification de l'objet principal...",
+        "Recherche de couleurs et de matières similaires...",
+        "Interrogation du catalogue magasin...",
+        "Presque terminé, préparation des résultats..."
+    ];
+    let messageIndex = 0;
+
+    uploadForm.onsubmit = () => {
+        loadingOverlay.classList.remove('d-none');
+        submitBtn.disabled = true;
+        dropZone.classList.add('opacity-50');
+        
+        // Cycle through messages
+        setInterval(() => {
+            messageIndex = (messageIndex + 1) % messages.length;
+            loadingText.style.opacity = 0;
+            setTimeout(() => {
+                loadingText.innerText = messages[messageIndex];
+                loadingText.style.opacity = 1;
+            }, 300);
+        }, 3000);
+    };
+
+    // Drag and drop logic
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+    });
+
+    dropZone.addEventListener('drop', e => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        imageInput.files = files;
+        
+        const [file] = files;
+        if (file) {
+            imagePreview.src = URL.createObjectURL(file);
+            previewContainer.classList.remove('d-none');
+            uploadInstructions.classList.add('d-none');
+        }
+    });
+
+    dropZone.onclick = () => {
+        if (previewContainer.classList.contains('d-none')) {
+            imageInput.click();
+        }
+    };
+</script>
+
+{% endblock %}

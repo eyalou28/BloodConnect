@@ -1,0 +1,50 @@
+<div class="mb-3">
+  <a href="{% url 'bloodconnect_home' %}" style="font-size:13px; color: inherit; opacity:0.6;">
+    ← Retour
+  </a>
+</div>
+
+{% if role == 'donneur' %}
+    <h4 class="text-danger text-center mb-4">Connexion — Espace Donneur</h4>
+{% elif role == 'hopital' %}
+    <h4 class="text-danger text-center mb-4">Connexion — Espace Hôpital</h4>
+{% elif role == 'admin' %}
+    <h4 class="text-danger text-center mb-4">Connexion — Administrateur</h4>
+{% else %}
+    <h4 class="text-danger text-center mb-4">Connexion</h4>
+{% endif %}
+
+{% if error %}
+    <div class="alert alert-danger">{{error}}</div>
+{% endif %}
+<form method="POST">
+    {% csrf_token %}
+    {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
+    <div class="mb-3">
+        <label>Nom d'utilisateur</label>
+        <input type="text" name="username" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label>Mot de passe</label>
+        <input type="password" name="password" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-danger w-100">Se connecter</button>
+</form>
+
+{% if role == 'hopital' %}
+  <p class="text-center mt-3" style="font-size:13px;">
+    Pas encore inscrit ?
+    <a href="{% url 'register_hopital' %}">Inscrire mon hôpital</a>
+  </p>
+{% elif role == 'donneur' %}
+  <p class="text-center mt-3" style="font-size:13px;">
+    Pas encore inscrit ?
+    <a href="{% url 'register_donneur' %}">Créer un compte donneur</a>
+  </p>
+{% else %}
+  <p class="text-center mt-3" style="font-size:13px;">
+    <a href="{% url 'bloodconnect_home' %}">← Retour à l'accueil</a>
+  </p>
+{% endif %}

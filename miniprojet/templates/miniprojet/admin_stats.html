@@ -1,0 +1,306 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Statistiques Admin{% endblock %}
+{% block content %}
+
+<!-- Page title -->
+<h2 class="text-danger mb-4" id="dashboard-title">Tableau de bord — Administration</h2>
+<div class="mb-4 d-flex gap-2">
+    <a href="{% url 'modifier_profil' %}" class="btn btn-danger btn-sm">
+        ✏️ Modifier profil admin
+    </a>
+    <a href="{% url 'export_donneurs_csv' %}" class="btn btn-outline-success btn-sm">
+        Exporter la liste des donneurs (CSV)
+    </a>
+</div>
+
+<!-- General statistics cards -->
+<div class="row mb-4">
+
+    <!-- Total donors -->
+    <div class="col-md-3 mb-3">
+        <a href="#donneurs-section" class="text-decoration-none">
+            <div class="card border-danger text-center h-100 stats-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Donneurs</h6>
+                    <h2 class="text-danger">{{total_donneurs}}</h2>
+                    <small class="text-muted">Cliquer pour voir la liste</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Total hospitals -->
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'admin_liste_hopitaux' %}" class="text-decoration-none">
+            <div class="card border-danger text-center h-100 stats-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Hopitaux</h6>
+                    <h2 class="text-danger">{{total_hopitaux}}</h2>
+                    <small class="text-muted">Cliquer pour gérer</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Total donations -->
+    <div class="col-md-3 mb-3">
+        <div class="card border-danger text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total Dons</h6>
+                <h2 class="text-danger">{{total_dons}}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active demands -->
+    <div class="col-md-3 mb-3">
+        <div class="card border-danger text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Demandes Actives</h6>
+                <h2 class="text-danger">{{demandes_actives}}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total campaigns -->
+    <div class="col-md-3 mb-3">
+        <div class="card border-danger text-center">
+            <div class="card-body">
+                <h6 class="text-muted">Total Campagnes</h6>
+                <h2 class="text-danger">{{total_campagnes}}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hospitals waiting for validation -->
+    <div class="col-md-3 mb-3">
+        <a href="#validation-section" class="text-decoration-none">
+            <div class="card border-warning text-center h-100 stats-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Hopitaux en attente</h6>
+                    <h2 class="text-warning">{{hopitaux_en_attente}}</h2>
+                    <small class="text-muted">Cliquer pour valider</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+</div>
+
+<!-- Donors by blood type table -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Donneurs par groupe sanguin</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <thead class="table-danger">
+                        <tr>
+                            <th>Groupe sanguin</th>
+                            <th>Nombre de donneurs</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Loop through each blood group -->
+                        {% for groupe, count in dons_par_groupe.items %}
+                        <tr>
+                            <td><b>{{groupe}}</b></td>
+                            <td>{{count}}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active demands by blood type table -->
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Demandes actives par groupe sanguin</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <thead class="table-danger">
+                        <tr>
+                            <th>Groupe sanguin</th>
+                            <th>Demandes actives</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Loop through each blood group -->
+                        {% for groupe, count in demandes_par_groupe.items %}
+                        <tr>
+                            <td><b>{{groupe}}</b></td>
+                            <td>
+                                {% if count > 0 %}
+                                    <span class="badge bg-danger">{{count}}</span>
+                                {% else %}
+                                    <span class="badge bg-success">0</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </div>
+</div>
+
+<!-- Carte Interactive Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<div class="card border-danger mb-4">
+    <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">🗺️ Carte des Hôpitaux & Demandes Urgentes</h5>
+        <span class="badge bg-white text-danger">{{ total_hopitaux }} hôpitaux</span>
+    </div>
+    <div id="admin-map" style="height: 400px; width: 100%;"></div>
+    <div class="card-footer bg-white py-2 border-0 d-flex gap-4 px-4" style="font-size:13px;">
+        <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#dc3545;vertical-align:middle;margin-right:5px;"></span><strong style="color:#333;">Hôpital avec urgences</strong></span>
+        <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#198754;vertical-align:middle;margin-right:5px;"></span><span style="color:#333;">Hôpital validé</span></span>
+        <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#adb5bd;vertical-align:middle;margin-right:5px;"></span><span style="color:#333;">En attente de validation</span></span>
+    </div>
+</div>
+
+<!-- List of hospitals waiting for validation -->
+<div class="card border-warning mb-4" id="validation-section">
+    <div class="card-header bg-warning">
+        <h5 class="mb-0">Hopitaux en attente de validation</h5>
+    </div>
+    <div class="card-body">
+        {% if hopitaux_en_attente > 0 %}
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Ville</th>
+                    <th>Agrement</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in hopitaux_liste %}
+                <tr>
+                    <td>{{h.nom}}</td>
+                    <td>{{h.ville}}</td>
+                    <td>{{h.agrement}}</td>
+                    <td>
+                        <a href="{% url 'valider_hopital' h.id %}" 
+                           class="btn btn-sm btn-warning">
+                            Valider
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="text-muted">Aucun hopital en attente de validation.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Detailed List of Donors -->
+<div class="card border-danger mb-4" id="donneurs-section">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">👥 Liste détaillée des Donneurs</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead class="table-danger">
+                    <tr>
+                        <th>Username</th>
+                        <th>Nom Complet</th>
+                        <th>Groupe</th>
+                        <th>Ville</th>
+                        <th>Badge</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in donneurs_liste %}
+                    <tr>
+                        <td>{{ d.user.username }}</td>
+                        <td>{{ d.user.get_full_name|default:"-" }}</td>
+                        <td><span class="badge bg-danger">{{ d.groupe_sanguin }}</span></td>
+                        <td>{{ d.ville }}</td>
+                        <td>
+                            {% if d.mes_badges.all %}
+                                {{ d.mes_badges.all.0.badge.icon }} {{ d.mes_badges.all.0.badge.nom }}
+                            {% else %}
+                                <span class="text-muted">Pas encore</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+.stats-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+.stats-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+</style>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const hopitauxData = {{ hopitaux_geo_json|safe }};
+
+    const adminMap = L.map('admin-map').setView([34.0, 9.0], 6);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18,
+    }).addTo(adminMap);
+
+    const bounds = [];
+
+    hopitauxData.forEach(h => {
+        let color = '#198754'; // green = validated
+        if (!h.valide) color = '#adb5bd'; // grey = pending
+        if (h.urgences > 0) color = '#dc3545'; // red = has urgencies
+
+        const icon = L.divIcon({
+            html: `<div style="background:${color};width:16px;height:16px;border-radius:50%;border:2px solid white;box-shadow:0 0 6px ${color}99;"></div>`,
+            className: '',
+            iconSize: [16, 16],
+            iconAnchor: [8, 8],
+        });
+
+        const validLabel = h.valide ? '<span style="color:green;">✅ Validé</span>' : '<span style="color:gray;">⏳ En attente</span>';
+        const urgLabel = h.urgences > 0 ? `<br><span style="color:#dc3545;font-weight:bold;">🚨 ${h.urgences} urgence(s) active(s)</span>` : '';
+
+        L.marker([h.lat, h.lng], { icon })
+            .addTo(adminMap)
+            .bindPopup(`
+                <div style="font-family:sans-serif;min-width:180px;">
+                    <strong style="font-size:14px;">🏥 ${h.nom}</strong><br>
+                    <span style="color:#555;">📍 ${h.adresse}, ${h.ville}</span><br>
+                    ${validLabel}
+                    ${urgLabel}
+                </div>
+            `);
+
+        bounds.push([h.lat, h.lng]);
+    });
+
+    if (bounds.length > 1) {
+        adminMap.fitBounds(bounds, { padding: [40, 40] });
+    } else if (bounds.length === 1) {
+        adminMap.setView(bounds[0], 12);
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}{{ action }} Livreur — Admin{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center py-4">
+    <div class="col-lg-6">
+
+        <!-- Breadcrumb -->
+        <nav class="mb-4">
+            <a href="{% url 'admin_gerer_livreurs' %}" class="text-primary-magasin fw-semibold text-decoration-none">
+                ← Retour aux livreurs
+            </a>
+        </nav>
+
+        <div class="card card-magasin border-0 shadow-sm p-4">
+            <div class="text-center mb-4">
+                <div style="font-size:2.5rem">🚚</div>
+                <h3 class="fw-bold mb-1">
+                    {% if action == 'Créer' %}Nouveau Livreur{% else %}Modifier — {{ livreur.user.username }}{% endif %}
+                </h3>
+                <p class="text-muted small">
+                    {% if action == 'Créer' %}
+                        Créez un compte livreur. Il pourra se connecter et voir ses livraisons du jour.
+                    {% else %}
+                        Modifiez les informations du profil livreur.
+                    {% endif %}
+                </p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% if action == 'Créer' %}
+                <!-- Account fields only on creation -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Nom d'utilisateur *</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="text-danger small mt-1">{{ form.username.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Mot de passe *</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <div class="text-danger small mt-1">{{ form.password.errors }}</div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email</label>
+                    {{ form.email }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Téléphone</label>
+                    {{ form.telephone }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Véhicule</label>
+                    {{ form.vehicule }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Zone de livraison</label>
+                    {{ form.zone_livraison }}
+                </div>
+
+                <div class="mb-4 form-check">
+                    {{ form.actif }}
+                    <label class="form-check-label fw-semibold" for="{{ form.actif.id_for_label }}">
+                        Livreur actif
+                    </label>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary-magasin py-2 rounded-pill fw-bold">
+                        {% if action == 'Créer' %}➕ Créer le livreur{% else %}💾 Enregistrer{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

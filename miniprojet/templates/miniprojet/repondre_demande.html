@@ -1,0 +1,50 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Repondre a une demande{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="text-danger text-center mb-4">Demande urgente</h2>
+
+        <div class="card border-danger mb-4">
+            <div class="card-body">
+                <h5 class="text-danger">{{demande.hopital.nom}}</h5>
+                <p>Groupe sanguin: <b>{{demande.groupe_sanguin}}</b></p>
+                <p>Quantite: <b>{{demande.quantite}} poches</b></p>
+                <p>Delai: <b>{{demande.delai}}</b></p>
+                <p>{{demande.description}}</p>
+            </div>
+        </div>
+
+        {% if deja_repondu %}
+            <div class="alert alert-info">
+                Vous avez deja repondu a cette demande.
+            </div>
+            <a href="{% url 'bloodconnect_home' %}" class="btn btn-secondary w-100">
+                Retour
+            </a>
+
+        {% elif not eligible %}
+            <div class="alert alert-warning">
+                Vous n etes pas eligible au don pour le moment.
+            </div>
+            <a href="{% url 'bloodconnect_home' %}" class="btn btn-secondary w-100">
+                Retour
+            </a>
+
+        {% else %}
+            <div class="alert alert-success">
+                Vous etes eligible au don!
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger w-100">
+                    Confirmer ma reponse
+                </button>
+                <a href="{% url 'bloodconnect_home' %}" class="btn btn-secondary w-100 mt-2">
+                    Annuler
+                </a>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

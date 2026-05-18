@@ -1,0 +1,68 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Confirmation de commande - Magasin{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center py-5">
+    <div class="col-lg-8">
+        <div class="card card-magasin border-0 shadow-lg p-5">
+            <h2 class="fw-bold text-dark mb-4 text-center">Confirmation de votre commande</h2>
+            <p class="text-muted text-center mb-5">Veuillez vérifier les détails de votre panier avant de finaliser.</p>
+
+            <div class="mb-5">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Récapitulatif des articles</h5>
+                {% for ligne in panier.lignes.all %}
+                <div class="d-flex justify-content-between align-items-center py-2">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-light text-dark me-3">{{ ligne.quantite }}x</span>
+                        <span class="text-dark">{{ ligne.produit.libelle }}</span>
+                    </div>
+                    <span class="fw-bold">{{ ligne.get_sous_total }} DT</span>
+                </div>
+                {% endfor %}
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top border-2">
+                    <span class="text-muted">Sous-total</span>
+                    <span class="fw-bold">{{ sous_total }} DT</span>
+                </div>
+                
+                {% if promo %}
+                <div class="d-flex justify-content-between align-items-center py-2 text-success">
+                    <span>
+                        Réduction (-{% if promo.type_reduction == 'pourcentage' %}{{ promo.valeur }}%{% else %}{{ promo.valeur }} DT{% endif %})
+                        <small class="text-muted ms-2">Code: {{ promo.code }}</small>
+                    </span>
+                    <span class="fw-bold">-{{ reduction }} DT</span>
+                </div>
+                {% endif %}
+                
+                <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top border-2">
+                    <span class="h5 fw-bold">Total à payer</span>
+                    <span class="h5 fw-bold text-primary-magasin">{{ total_apres_reduction }} DT</span>
+                </div>
+            </div>
+
+            <div class="alert alert-info border-0 shadow-sm mb-5 p-4 rounded-4">
+                <div class="d-flex">
+                    <span class="h3 me-3">ℹ️</span>
+                    <div>
+                        <h6 class="fw-bold mb-1">Paiement à la livraison</h6>
+                        <p class="small mb-0 opacity-75">Nous acceptons uniquement le paiement en espèces ou par TPE lors de la réception de votre colis.</p>
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary-magasin btn-lg py-3 rounded-pill fw-bold shadow-sm">
+                        🚀 Confirmer et Commander
+                    </button>
+                    <a href="{% url 'voir_panier' %}" class="btn btn-link text-muted mt-3 text-decoration-none text-center">
+                        Modifier mon panier
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Résultats de la Recherche AI - Magasin{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row align-items-center mb-5">
+        <div class="col-md-8">
+            <h1 class="fw-bold text-dark">Résultats de l'Analyse AI</h1>
+            <p class="text-muted">Voici ce que notre AI a trouvé pour vous.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{% url 'search_by_image' %}" class="btn btn-outline-primary rounded-pill px-4">
+                Nouvelle recherche
+            </a>
+        </div>
+    </div>
+
+    <!-- AI Analysis Insight -->
+    <div class="card card-magasin border-0 shadow-sm mb-5 overflow-hidden">
+        <div class="row g-0">
+            <div class="col-md-4">
+                {% if uploaded_image_url %}
+                    <img src="{{ uploaded_image_url }}" class="img-fluid h-100" style="object-fit: cover; max-height: 300px; width: 100%;">
+                {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center h-100" style="min-height: 200px;">
+                        <span class="text-muted">Image téléchargée</span>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-8">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-primary-magasin rounded-pill px-3 py-2 me-2">AI Insights</span>
+                        <h4 class="fw-bold mb-0">Analyse du Produit</h4>
+                    </div>
+                    <p class="card-text text-dark lead" style="white-space: pre-line;">{{ ai_description }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center mb-4">
+        <h3 class="fw-bold text-dark mb-0 me-3">Produits Correspondants</h3>
+        <div class="flex-grow-1 border-top border-2 opacity-10"></div>
+    </div>
+
+    {% if products %}
+        <div class="row g-4">
+            {% for produit in products %}
+                <div class="col-md-4 col-lg-3">
+                    <div class="card h-100 card-magasin border-0 shadow-sm overflow-hidden">
+                        <div class="position-relative">
+                            {% if produit.image %}
+                                <img src="{{ produit.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <span class="text-muted">Pas d'image</span>
+                                </div>
+                            {% endif %}
+                            <a href="{% url 'toggle_wishlist' produit.pk %}" class="btn btn-white shadow-sm rounded-circle position-absolute top-0 end-0 m-3 p-2 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                                {% if produit.id in wishlist_ids %}
+                                    <span class="text-danger">❤️</span>
+                                {% else %}
+                                    <span class="text-muted">🤍</span>
+                                {% endif %}
+                            </a>
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <h5 class="card-title fw-bold text-dark mb-1">{{ produit.libelle }}</h5>
+                            <p class="text-muted small mb-3 text-truncate">{{ produit.description }}</p>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="h5 fw-bold text-primary-magasin mb-0">{{ produit.prix }} DT</span>
+                                    <span class="small {% if produit.stock == 0 %}text-danger{% else %}text-success{% endif %}">
+                                        {% if produit.stock == 0 %}Rupture{% else %}En stock{% endif %}
+                                    </span>
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'produit_detail' produit.pk %}" class="btn btn-outline-primary rounded-pill fw-semibold">
+                                        Voir Détail
+                                    </a>
+                                    {% if produit.stock > 0 %}
+                                        <a href="{% url 'ajouter_au_panier' produit.pk %}" class="btn btn-primary-magasin rounded-pill fw-semibold">
+                                            Ajouter au panier
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div class="display-1 text-muted mb-4">😔</div>
+            <h3>Désolé, nous n'avons pas trouvé de produits similaires.</h3>
+            <p class="text-muted">L'AI a identifié : "{{ ai_description|truncatewords:10 }}..."</p>
+            <a href="{% url 'produit_list' %}" class="btn btn-primary-magasin px-5 py-3 rounded-pill fw-bold mt-4 shadow">
+                Explorer tout le catalogue
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .btn-white { background-color: white; border: none; }
+    .btn-white:hover { transform: scale(1.1); }
+</style>
+
+{% endblock %}

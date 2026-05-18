@@ -1,0 +1,93 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}{{ produit.libelle }} - Magasin{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center py-5">
+    <div class="col-lg-10">
+        <!-- Main Product Card -->
+        <div class="card card-magasin border-0 shadow-lg overflow-hidden mb-5">
+            <div class="row g-0">
+                <div class="col-md-6">
+                    {% if produit.image %}
+                        <img src="{{ produit.image.url }}" class="img-fluid h-100" style="object-fit: cover; min-height: 400px;">
+                    {% else %}
+                        <div class="bg-light h-100 d-flex align-items-center justify-content-center" style="min-height: 400px;">
+                            <span class="text-muted display-1">📦</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 p-5 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="badge bg-light text-primary-magasin mb-2 px-3 py-2 rounded-pill border">{{ produit.categorie.name }}</span>
+                            <h2 class="fw-bold text-dark display-5 mb-0">{{ produit.libelle }}</h2>
+                        </div>
+                        <!-- Wishlist Toggle -->
+                        <a href="{% url 'toggle_wishlist' produit.pk %}" class="btn btn-light rounded-circle p-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                            {% if in_wishlist %}
+                                <span class="fs-4">❤️</span>
+                            {% else %}
+                                <span class="fs-4">🤍</span>
+                            {% endif %}
+                        </a>
+                    </div>
+
+                    <p class="text-muted fs-5 mb-4">{{ produit.description }}</p>
+                    
+                    <div class="mb-5">
+                        <div class="h1 fw-bold text-primary-magasin mb-1">{{ produit.prix }} DT</div>
+                        {% if produit.stock > 0 %}
+                            <div class="text-success small fw-bold">✓ En stock ({{ produit.stock }} disponibles)</div>
+                        {% else %}
+                            <div class="text-danger small fw-bold">✕ Rupture de stock</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-auto">
+                        {% if produit.stock > 0 %}
+                            <a href="{% url 'ajouter_au_panier' produit.pk %}" class="btn btn-primary-magasin btn-lg px-5 py-3 rounded-pill fw-bold shadow-sm w-100">
+                                🛒 Ajouter au panier
+                            </a>
+                        {% else %}
+                            <button class="btn btn-secondary btn-lg px-5 py-3 rounded-pill fw-bold w-100" disabled>
+                                Rupture de stock
+                            </button>
+                        {% endif %}
+                        <a href="{% url 'produit_list' %}" class="btn btn-link text-muted mt-3 text-decoration-none d-block text-center">
+                            ← Retour à la boutique
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar Products Section -->
+        {% if similaires %}
+        <div class="similar-products mt-5 pt-5 border-top">
+            <h3 class="fw-bold text-dark mb-4">Produits similaires</h3>
+            <div class="row g-4">
+                {% for sim in similaires %}
+                <div class="col-md-3">
+                    <div class="card h-100 card-magasin border-0 shadow-sm overflow-hidden">
+                        {% if sim.image %}
+                            <img src="{{ sim.image.url }}" class="card-img-top" style="height: 150px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                <span class="text-muted">📦</span>
+                            </div>
+                        {% endif %}
+                        <div class="card-body p-3">
+                            <h6 class="fw-bold text-dark mb-1 text-truncate">{{ sim.libelle }}</h6>
+                            <div class="text-primary-magasin fw-bold small mb-2">{{ sim.prix }} DT</div>
+                            <a href="{% url 'produit_detail' sim.pk %}" class="btn btn-outline-primary btn-sm w-100 rounded-pill fw-bold">Voir</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

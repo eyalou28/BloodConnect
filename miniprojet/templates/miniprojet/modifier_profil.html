@@ -1,0 +1,50 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Modifier mon profil - BloodConnect{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">Modifier mon profil</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ donneur.user.email }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="first_name" class="form-label">Prénom</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" value="{{ donneur.user.first_name }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="last_name" class="form-label">Nom</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" value="{{ donneur.user.last_name }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="ville" class="form-label">Ville</label>
+                            <input type="text" class="form-control" id="ville" name="ville" value="{{ donneur.ville }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="groupe_sanguin" class="form-label">Groupe Sanguin</label>
+                            <select class="form-select" id="groupe_sanguin" name="groupe_sanguin" required>
+                                <option value="A+" {% if donneur.groupe_sanguin == "A+" %}selected{% endif %}>A+</option>
+                                <option value="A-" {% if donneur.groupe_sanguin == "A-" %}selected{% endif %}>A-</option>
+                                <option value="B+" {% if donneur.groupe_sanguin == "B+" %}selected{% endif %}>B+</option>
+                                <option value="B-" {% if donneur.groupe_sanguin == "B-" %}selected{% endif %}>B-</option>
+                                <option value="AB+" {% if donneur.groupe_sanguin == "AB+" %}selected{% endif %}>AB+</option>
+                                <option value="AB-" {% if donneur.groupe_sanguin == "AB-" %}selected{% endif %}>AB-</option>
+                                <option value="O+" {% if donneur.groupe_sanguin == "O+" %}selected{% endif %}>O+</option>
+                                <option value="O-" {% if donneur.groupe_sanguin == "O-" %}selected{% endif %}>O-</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Enregistrer les modifications</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

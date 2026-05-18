@@ -1,0 +1,64 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Ma Wishlist - Magasin{% endblock %}
+{% block content %}
+
+<div class="row align-items-center mb-5">
+    <div class="col-md-8">
+        <h2 class="fw-bold text-dark">❤️ Ma Wishlist</h2>
+        <p class="text-muted">Retrouvez tous les produits que vous avez aimés.</p>
+    </div>
+</div>
+
+{% if wishlist %}
+<div class="row g-4">
+    {% for item in wishlist %}
+    <div class="col-md-4 col-lg-3">
+        <div class="card h-100 card-magasin border-0 shadow-sm overflow-hidden">
+            <div class="position-relative">
+                {% if item.produit.image %}
+                    <img src="{{ item.produit.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <span class="text-muted">Pas d'image</span>
+                    </div>
+                {% endif %}
+                <a href="{% url 'toggle_wishlist' item.produit.pk %}" class="btn btn-white shadow-sm rounded-circle position-absolute top-0 end-0 m-3 p-2 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                    <span class="text-danger">❤️</span>
+                </a>
+            </div>
+            <div class="card-body p-4 d-flex flex-column">
+                <h5 class="card-title fw-bold text-dark mb-1">{{ item.produit.libelle }}</h5>
+                <p class="text-muted small mb-3 text-truncate">{{ item.produit.description }}</p>
+                <div class="mt-auto">
+                    <div class="h5 fw-bold text-primary-magasin mb-3">{{ item.produit.prix }} DT</div>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'ajouter_au_panier' item.produit.pk %}" class="btn btn-primary-magasin rounded-pill fw-bold">
+                            🛒 Panier
+                        </a>
+                        <a href="{% url 'produit_detail' item.produit.pk %}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                            Voir Détail
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div class="display-1 text-muted mb-4 opacity-25">❤️</div>
+    <h3 class="fw-bold">Votre wishlist est vide</h3>
+    <p class="text-muted">Parcourez nos produits et cliquez sur le cœur pour les enregistrer.</p>
+    <a href="{% url 'produit_list' %}" class="btn btn-primary-magasin px-5 py-3 rounded-pill fw-bold mt-4">
+        Aller à la boutique
+    </a>
+</div>
+{% endif %}
+
+<style>
+    .btn-white { background-color: white; border: none; }
+    .btn-white:hover { transform: scale(1.1); }
+</style>
+
+{% endblock %}

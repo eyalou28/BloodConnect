@@ -1,0 +1,26 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}Confirmer la suppression{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center py-5 text-center">
+    <div class="col-md-5">
+        <div class="card card-magasin shadow-sm border-0 p-5 bg-white">
+            <div class="display-1 text-primary-magasin mb-4">🛡️</div>
+            <h2 class="fw-bold mb-3 text-dark">Confirmer la suppression</h2>
+            <p class="text-muted mb-5">
+                Voulez-vous vraiment supprimer le produit <br>
+                <strong class="text-dark">"{{ object.libelle }}"</strong> ? <br>
+                Cette action ne peut pas être annulée.
+            </p>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="d-grid gap-3">
+                    <button type="submit" class="btn btn-danger btn-lg shadow-sm">Oui, supprimer définitivement</button>
+                    <a href="{% url 'produit_detail' object.pk %}" class="btn btn-outline-secondary">Non, annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

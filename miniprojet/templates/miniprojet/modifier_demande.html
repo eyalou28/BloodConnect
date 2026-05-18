@@ -1,0 +1,47 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Modifier la demande urgente{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Modifier la demande urgente</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Groupe sanguin attendu</label>
+                        <select name="groupe_sanguin" class="form-select" required>
+                            {% for g in groupes_sang %}
+                                <option value="{{ g }}" {% if demande.groupe_sanguin == g %}selected{% endif %}>{{ g }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Quantité requise (poches)</label>
+                        <input type="number" name="quantite" class="form-control" min="1" value="{{ demande.quantite }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Délai maximum</label>
+                        <input type="date" name="delai" class="form-control" value="{{ demande.delai|date:'Y-m-d' }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description / Détails</label>
+                        <textarea name="description" class="form-control" rows="3" required>{{ demande.description }}</textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger">Enregistrer les modifications</button>
+                        <a href="{% url 'hopital_dashboard' %}" class="btn btn-outline-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

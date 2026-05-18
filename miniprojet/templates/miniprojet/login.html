@@ -1,0 +1,27 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-4">
+        {% with next=request.GET.next role_param=request.GET.role %}
+            {% if role_param == 'donneur' or '/donneur/' in next %}
+                {% with role='donneur' %}
+                    {% include "miniprojet/login_form_snippet.html" %}
+                {% endwith %}
+            {% elif role_param == 'hopital' or '/hopital/' in next %}
+                {% with role='hopital' %}
+                    {% include "miniprojet/login_form_snippet.html" %}
+                {% endwith %}
+            {% elif role_param == 'admin' or '-stats' in next %}
+                {% with role='admin' %}
+                    {% include "miniprojet/login_form_snippet.html" %}
+                {% endwith %}
+            {% else %}
+                {% with role='' %}
+                    {% include "miniprojet/login_form_snippet.html" %}
+                {% endwith %}
+            {% endif %}
+        {% endwith %}
+    </div>
+</div>
+{% endblock %}

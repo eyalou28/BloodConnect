@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <title>{% block title %}BloodConnect{% endblock %}</title>
+    <link rel='stylesheet' href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Global styles */
+        body {
+            background-color: #2a0b14; /* Deep dark burgundy/rose */
+            font-family: 'Poppins', sans-serif;
+            color: #ffffff; /* Pure white for best visibility */
+        }
+
+        /* Modern Navbar */
+        .navbar {
+            background: rgba(173, 7, 39, 0.65) !important; /* Deep dark red, semi-transparent */
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+            transition: all 0.3s ease;
+        }
+        .navbar-brand {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #ffffff !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar-brand svg {
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            fill: #ff4c79;
+        }
+        .navbar-brand:hover svg {
+            transform: scale(1.15) rotate(-5deg);
+        }
+        .nav-link {
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            margin: 0 4px;
+            padding: 8px 16px !important;
+            border-radius: 30px;
+            color: rgba(255, 255, 255, 0.85) !important;
+            position: relative;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255, 76, 121, 0.15);
+            color: #ffffff !important;
+            transform: translateY(-2px);
+        }
+        .nav-link.text-danger {
+            color: #ff4c79 !important;
+        }
+        .nav-link.text-danger:hover {
+            background-color: rgba(255, 76, 121, 0.2);
+            color: #ff668c !important;
+        }
+        .navbar-toggler {
+            border: none;
+            padding: 0;
+        }
+        .navbar-toggler:focus {
+            box-shadow: none;
+            outline: none;
+        }
+        .navbar-toggler-icon {
+            width: 1.5em;
+            height: 1.5em;
+        }
+        @media (max-width: 991.98px) {
+            .navbar-nav {
+                padding-top: 15px;
+                gap: 10px;
+            }
+            .nav-link {
+                text-align: center;
+            }
+            .navbar-nav .d-flex {
+                justify-content: center;
+            }
+        }
+
+        /* Cards */
+        .card {
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            background: #3d121f; /* Lighter burgundy card background */
+            color: #ffffff;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(230, 0, 57, 0.3);
+            background: #471524;
+        }
+        .card.border-danger {
+            border-bottom: 5px solid #ff4c79 !important;
+            border-left: none !important;
+        }
+        .card.border-warning {
+            border-bottom: 5px solid #ffba08 !important;
+            border-left: none !important;
+        }
+
+        /* Buttons */
+        .btn-danger {
+            background: linear-gradient(135deg, #ff3366, #d31034) !important;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            padding: 10px 24px;
+            box-shadow: 0 6px 15px rgba(204, 0, 46, 0.4);
+            transition: all 0.3s ease;
+            color: white !important;
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(204, 0, 46, 0.6);
+            background: linear-gradient(135deg, #ff4c79, #e60039) !important;
+        }
+        .btn-outline-danger {
+            border: 2px solid #ff4c79 !important;
+            color: #ff4c79 !important;
+            border-radius: 30px;
+            font-weight: 600;
+            padding: 8px 22px;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+        .btn-outline-danger:hover {
+            background-color: #ff4c79 !important;
+            color: white !important;
+            box-shadow: 0 6px 15px rgba(255, 51, 102, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Headings & Text */
+        .text-danger {
+            color: #ff4c79 !important;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            color: #ffffff;
+        }
+        h2.text-danger, h1.text-danger {
+            background: linear-gradient(135deg, #ff668c, #ff4c79);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            border-left: none;
+            padding-left: 0;
+            display: inline-block;
+        }
+        .text-muted {
+            color: #ffeaef !important; /* Brighter blush muted for visibility */
+        }
+        .text-dark {
+            color: #ffffff !important; /* Overwrite bootsrap dark utility */
+        }
+
+        /* Table */
+        .table {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            color: #ffffff;
+        }
+        .table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+        }
+        .table thead th {
+            background: rgba(61, 18, 31, 0.95);
+            font-weight: 600;
+            border-bottom: 2px solid #ff4c79;
+            color: #ffb3c6;
+        }
+        .table-danger th {
+            background: linear-gradient(135deg, #e60039, #a30022) !important;
+            color: white !important;
+            border: none;
+        }
+        tr {
+            border-color: #5c1b2c;
+        }
+
+        /* Badge */
+        .badge {
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .bg-danger {
+            background: linear-gradient(135deg, #ff3366, #d31034) !important;
+        }
+        .bg-success {
+            background: linear-gradient(135deg, #00b09b, #96c93d) !important;
+        }
+        .bg-info {
+            background: linear-gradient(135deg, #00c6ff, #0072ff) !important;
+        }
+        .bg-warning {
+            background: linear-gradient(135deg, #ffba08, #f48c06) !important;
+            color: white !important;
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #1f070e, #140409);
+            border-top: 1px solid #471524;
+            color: #ffeaef;
+            text-align: center;
+            padding: 30px;
+            margin-top: 80px;
+            box-shadow: 0 -5px 20px rgba(0,0,0, 0.5);
+            font-weight: 500;
+        }
+
+        /* Background Utils for Dark mode existing cards */
+        .bg-light, .alert-light {
+            background-color: #4a1525 !important;
+            color: #ffffff !important;
+            border-color: #5c1b2c !important;
+        }
+        .table-light {
+            background-color: #4a1525 !important;
+        }
+        .list-group-item {
+            background-color: #3d121f;
+            color: #ffffff;
+            border-color: #5c1b2c;
+        }
+        .list-group-item:hover {
+            background-color: #4a1525;
+        }
+
+        /* Alert High Contrast */
+        .alert {
+            border-radius: 15px;
+            border: 1px solid transparent;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-weight: 500;
+        }
+        .alert-success {
+            background-color: #d1e7dd !important;
+            color: #0f5132 !important;
+            border-color: #badbcc !important;
+        }
+        .alert-info {
+            background-color: #cff4fc !important;
+            color: #055160 !important;
+            border-color: #b6effb !important;
+        }
+        .alert-warning {
+            background-color: #fff3cd !important;
+            color: #664d03 !important;
+            border-color: #ffecb5 !important;
+        }
+        .alert-danger, .alert-error {
+            background-color: #f8d7da !important;
+            color: #842029 !important;
+            border-color: #f5c2c7 !important;
+        }
+
+        /* Form text visibility */
+        .form-text {
+            color: #ffb3c6 !important; /* Brighter pink for help text on dark BG */
+            font-size: 0.85rem;
+        }
+        .form-label {
+            color: #ffffff;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Modern Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <!-- Brand -->
+        <a class="navbar-brand" href="/">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+            BloodConnect
+        </a>         
+
+        <!-- Mobile Toggle Button -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <div class="navbar-nav ms-auto align-items-center">
+                {% if user.is_authenticated %}
+                    <span class="nav-link fw-bold text-white mb-2 mb-lg-0 me-lg-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </span>
+                    
+                    {% if user.is_superuser %}
+                        <a class="nav-link" href="{% url 'admin_stats' %}">Statistiques (Admin)</a>
+                    {% endif %}
+                    
+                    {% if request.resolver_match.url_name != 'admin_stats' %}
+                        <!-- We use error suppression naturally built into Django templates for OneToOne relationships -->
+                        {% if user.hopital %}
+                            <a class="nav-link" href="{% url 'hopital_dashboard' %}">Dashboard Hôpital</a>
+                        {% elif user.donneur %}
+                            <a class="nav-link" href="{% url 'donneur_dashboard' %}">Mon Dashboard</a>
+                        {% endif %}
+                        <a class="nav-link" href="{% url 'compatibilite' %}">Compatibilité</a>
+                        <a class="nav-link" href="{% url 'ou_donner' %}">Où donner ?</a>
+                        <a class="nav-link" href="{% url 'classement_donneurs' %}">👑 Mur des Héros</a>
+                        <a class="nav-link" href="{% url 'liste_campagnes' %}">Campagnes</a>
+                    {% endif %}
+                    
+                    <!-- Notification Bell -->
+                    {% if user.donneur %}
+                      <a class="nav-link position-relative d-flex align-items-center justify-content-center mx-1" href="{% url 'mes_notifications' %}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        {% if nb_notifs > 0 %}
+                          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:10px; margin-top: 5px;">
+                            {{ nb_notifs }}
+                          </span>
+                        {% endif %}
+                      </a>
+                    {% endif %}
+
+                    <a class="nav-link text-danger fw-bold ms-lg-2" href="{% url 'bloodconnect_logout' %}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        Déconnexion
+                    </a>
+                {% else %}
+                    <a class="nav-link" href="{% url 'compatibilite' %}">Compatibilité</a>
+                    <a class="nav-link" href="{% url 'ou_donner' %}">Où donner ?</a>
+                    <a class="nav-link" href="{% url 'classement_donneurs' %}">👑 Mur des Héros</a>
+                    <a class="nav-link" href="{% url 'liste_campagnes' %}">Campagnes de don</a>
+                    <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0 ms-lg-3">
+                        <a class="btn btn-outline-light rounded-pill px-4" href="{% url 'bloodconnect_login' %}">Connexion</a>
+                        <a class="btn btn-danger rounded-pill px-4" href="{% url 'register_donneur' %}">S'inscrire</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Main content -->
+<div class="container mt-4">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    <p class="mb-0">BloodConnect - Plateforme de gestion du don de sang</p>
+</div>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function updateNotifCount() {
+        fetch('{% url "notif_count" %}')
+            .then(res => res.json())
+            .then(data => {
+                const badge = document.getElementById('notif-badge');
+                if (data.unread_count > 0) {
+                    badge.innerText = data.unread_count;
+                    badge.style.display = 'block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            })
+            .catch(err => console.log('Polling error:', err));
+    }
+
+    // Poll every 20 seconds
+    {% if user.is_authenticated %}
+        updateNotifCount();
+        setInterval(updateNotifCount, 20000);
+    {% endif %}
+</script>
+
+</body>
+</html>

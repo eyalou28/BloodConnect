@@ -1,0 +1,160 @@
+[
+{
+  "model": "miniprojet.donneur",
+  "pk": 1,
+  "fields": {
+    "user": 5,
+    "groupe_sanguin": "A+",
+    "sexe": "F",
+    "date_naissance": "2005-08-28",
+    "ville": "nabeul",
+    "actif": true
+  }
+},
+{
+  "model": "miniprojet.donneur",
+  "pk": 2,
+  "fields": {
+    "user": 6,
+    "groupe_sanguin": "A+",
+    "sexe": "F",
+    "date_naissance": "2005-03-18",
+    "ville": "sfax ",
+    "actif": true
+  }
+},
+{
+  "model": "miniprojet.donneur",
+  "pk": 3,
+  "fields": {
+    "user": 7,
+    "groupe_sanguin": "A+",
+    "sexe": "M",
+    "date_naissance": "2004-04-25",
+    "ville": "sfax ",
+    "actif": true
+  }
+},
+{
+  "model": "miniprojet.donneur",
+  "pk": 4,
+  "fields": {
+    "user": 9,
+    "groupe_sanguin": "A+",
+    "sexe": "M",
+    "date_naissance": "2004-05-22",
+    "ville": "sfax ",
+    "actif": true
+  }
+},
+{
+  "model": "miniprojet.donneur",
+  "pk": 5,
+  "fields": {
+    "user": 12,
+    "groupe_sanguin": "O-",
+    "sexe": "M",
+    "date_naissance": "2004-05-05",
+    "ville": "sfax",
+    "actif": true
+  }
+},
+{
+  "model": "miniprojet.badge",
+  "pk": 1,
+  "fields": {
+    "nom": "Goutte de Bronze",
+    "description": "Premier don réalisé avec succès.",
+    "icone": "🥉",
+    "couleur": "danger"
+  }
+},
+{
+  "model": "miniprojet.donneurbadge",
+  "pk": 1,
+  "fields": {
+    "donneur": 3,
+    "badge": 1,
+    "date_obtention": "2026-04-18"
+  }
+},
+{
+  "model": "miniprojet.hopital",
+  "pk": 1,
+  "fields": {
+    "user": 8,
+    "nom": "Hopital Sfax",
+    "adresse": "Rue de la Paix",
+    "ville": "sfax",
+    "agrement": "AGR001",
+    "valide": false
+  }
+},
+{
+  "model": "miniprojet.demandeurgente",
+  "pk": 1,
+  "fields": {
+    "hopital": 1,
+    "groupe_sanguin": "A+",
+    "quantite": 4,
+    "delai": "2026-12-31",
+    "statut": "active",
+    "description": "blood"
+  }
+},
+{
+  "model": "miniprojet.demandeurgente",
+  "pk": 2,
+  "fields": {
+    "hopital": 1,
+    "groupe_sanguin": "A+",
+    "quantite": 2,
+    "delai": "2026-05-02",
+    "statut": "active",
+    "description": "a+"
+  }
+},
+{
+  "model": "miniprojet.don",
+  "pk": 1,
+  "fields": {
+    "donneur": 3,
+    "hopital": 1,
+    "date_don": "2026-04-18",
+    "notes": "",
+    "valide": true
+  }
+},
+{
+  "model": "miniprojet.campagne",
+  "pk": 1,
+  "fields": {
+    "hopital": 1,
+    "nom": "Campagne Don de Sang Sfax",
+    "date": "2026-04-15",
+    "lieu": "Hopital Sfax",
+    "groupes_cibles": "A+, B+, O-",
+    "capacite_totale": 20
+  }
+},
+{
+  "model": "miniprojet.reponseappel",
+  "pk": 1,
+  "fields": {
+    "demande": 1,
+    "donneur": 3,
+    "date_reponse": "2026-04-04",
+    "statut": "confirme"
+  }
+},
+{
+  "model": "miniprojet.reponseappel",
+  "pk": 2,
+  "fields": {
+    "demande": 2,
+    "donneur": 5,
+    "date_reponse": "2026-04-19",
+    "statut": "en_attente"
+  }
+}
+]

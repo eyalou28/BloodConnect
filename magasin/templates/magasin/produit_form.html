@@ -1,0 +1,57 @@
+{% extends 'magasin/base_magasin.html' %}
+{% block title %}{% if object %}Modifier{% else %}Ajouter{% endif %} un Produit{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-8">
+        <div class="card card-magasin shadow-lg border-0">
+            <div class="card-header bg-white py-4 border-bottom text-center">
+                <h3 class="fw-bold text-dark mb-0">{% if object %}✏️ Modifier{% else %}➕ Ajouter{% endif %} un Produit</h3>
+                <p class="text-muted small mt-2">Gérez les détails de votre article dans le catalogue</p>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        {% for field in form %}
+                        <div class="{% if field.name == 'description' %}col-12{% else %}col-md-6{% endif %} mb-4">
+                            <label class="form-label fw-bold text-muted small text-uppercase">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="form-text small">{{ field.help_text }}</div>
+                            {% endif %}
+                            {{ field.errors }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="submit" class="btn btn-primary-magasin btn-lg px-5 rounded-pill fw-bold">Enregistrer</button>
+                        <a href="{% url 'manage_produits' %}" class="btn btn-outline-secondary btn-lg px-5 rounded-pill">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input, select, textarea {
+        display: block;
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background-color: #f8fafc;
+        transition: all 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: #3498db;
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        outline: none;
+    }
+    textarea { height: 120px; resize: none; }
+</style>
+
+{% endblock %}

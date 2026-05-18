@@ -1,0 +1,65 @@
+{% extends 'miniprojet/base.html' %}
+{% block title %}Modifier Hôpital - {{ hopital.nom }}{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0" style="border-radius: 15px;">
+                <div class="card-header bg-danger text-white py-3">
+                    <h4 class="mb-0">✏️ Modifier Hôpital : {{ hopital.nom }}</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Nom de l'hôpital</label>
+                                <input type="text" name="nom" class="form-control" value="{{ hopital.nom }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Email (Compte Utilisateur)</label>
+                                <input type="email" name="email" class="form-control" value="{{ hopital.user.email }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Ville / Région</label>
+                                <input type="text" name="ville" class="form-control" value="{{ hopital.ville }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">N° Agrément</label>
+                                <input type="text" name="agrement" class="form-control" value="{{ hopital.agrement }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Adresse Complète</label>
+                            <textarea name="adresse" class="form-control" rows="2" required>{{ hopital.adresse }}</textarea>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Latitude</label>
+                                <input type="number" step="any" name="latitude" class="form-control" value="{{ hopital.latitude|default:'' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Longitude</label>
+                                <input type="number" step="any" name="longitude" class="form-control" value="{{ hopital.longitude|default:'' }}">
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 border-top pt-4">
+                            <button type="submit" class="btn btn-danger px-5">Enregistrer les modifications</button>
+                            <a href="{% url 'admin_liste_hopitaux' %}" class="btn btn-outline-secondary px-4">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

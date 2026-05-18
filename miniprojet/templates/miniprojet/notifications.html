@@ -1,0 +1,40 @@
+{% extends 'miniprojet/base.html' %}
+
+{% block title %}Mes Notifications - BloodConnect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-danger mb-0">🔔 Mes Notifications</h2>
+            <span class="badge bg-danger rounded-pill">{{ notifications.count }} au total</span>
+        </div>
+
+        {% if notifications %}
+            <div class="list-group shadow">
+                {% for notif in notifications %}
+                <div class="list-group-item list-group-item-action p-3 {% if not notif.lue %}border-start border-4 border-danger bg-light{% endif %}" id="notif-{{notif.id}}">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1 text-danger fw-bold">🚨 Alerte don</h5>
+                        <small class="text-muted">{{ notif.date_creation|date:"d M H:i" }}</small>
+                    </div>
+                    <p class="mb-2 text-dark">{{ notif.message }}</p>
+                    {% if notif.lien %}
+                    <a href="{{ notif.lien }}" class="btn btn-sm btn-danger px-3 rounded-pill">
+                        Je veux donner
+                    </a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card p-5 text-center shadow-sm border-0">
+                <div class="display-1 mb-3">📭</div>
+                <h4>Aucune notification pour le moment</h4>
+                <p class="text-muted">Vous serez alerté ici dès qu'un hôpital aura besoin de vous.</p>
+                <a href="{% url 'bloodconnect_home' %}" class="btn btn-outline-danger mt-3">Retour à l'accueil</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
